@@ -2748,23 +2748,9 @@ final class GlassGarage {
         box.addView(say);
         card.addView(box, below(14));
 
-        // With Community themes: for everyone, after a look. Not saved first: sending is enough.
-        boolean community = app.southstar21.extension.instagram.community.CommunityPatch.isIncluded();
-        if (community) {
-            LinearLayout everyone = sheetAction("Share to Community", "send", true);
-            everyone.setOnClickListener(v -> {
-                closeSheet();
-                // Once this sheet has gone down.
-                handler.postDelayed(() -> app.southstar21.extension.instagram.community.Community
-                        .shareBuild(activity, name, code), 280);
-            });
-            LinearLayout.LayoutParams everyoneLp = below(14);
-            everyoneLp.height = dp(52);
-            card.addView(everyone, everyoneLp);
-        }
         LinearLayout copy = sheetAction("Copy", "copy", false);
         copy.setOnClickListener(v -> copyCode(code, (TextView) copy.getChildAt(1)));
-        LinearLayout send = sheetAction("Send", "share", !community);
+        LinearLayout send = sheetAction("Send", "share", true);
         send.setOnClickListener(v -> {
             android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_SEND)
                     .setType("text/plain")
@@ -2775,7 +2761,7 @@ final class GlassGarage {
                 // Nothing to share with: the code is still there to copy.
             }
         });
-        card.addView(sheetButtons(copy, send), below(community ? 10 : 14));
+        card.addView(sheetButtons(copy, send), below(14));
     }
 
     // endregion

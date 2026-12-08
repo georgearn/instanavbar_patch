@@ -41,7 +41,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import app.southstar21.extension.instagram.compat.Compatibility;
 
 /**
  * Full-screen southstar21 Patches menu.
@@ -145,34 +144,18 @@ public final class SettingsMenu {
             float cx = at[0] + source.getWidth() / 2f, cy = at[1] + source.getHeight() / 2f;
             menu.origin = new android.graphics.RectF(cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2);
         }
-        menu.open(false);
+        menu.open();
     }
-
-    /** Opens the menu on the changelog, with the patch list behind it. */
-    public static void showChangelog(Activity activity) {
-        Settings.init(activity);
-        SettingsMenu menu = new SettingsMenu(activity);
-        menu.startOnChangelog = true;
-        menu.open(false);
-    }
-
-    private boolean startOnChangelog;
 
     /** Opens the menu on {@code patch}'s page, with the patch list behind it. */
     public static void showPatch(Activity activity, PatchSettings patch) {
         Settings.init(activity);
         SettingsMenu menu = new SettingsMenu(activity);
         menu.startOnPatch = patch;
-        menu.open(false);
+        menu.open();
     }
 
     private PatchSettings startOnPatch;
-
-    /** Opens the menu on the Compatibility page, with the patch list behind it. */
-    public static void showCompatibility(Activity activity) {
-        Settings.init(activity);
-        new SettingsMenu(activity).open(true);
-    }
 
     private SettingsMenu(Activity activity) {
         this.activity = activity;
@@ -192,7 +175,7 @@ public final class SettingsMenu {
      * Takes a picture of Instagram first, so the zoom behind the menu moves a picture: zooming
      * Instagram itself makes it draw its whole screen, glass bar and all, on every frame.
      */
-    private void open(boolean compatibility) {
+    private void open() {
         Window app = activity.getWindow();
         View decor = app != null ? app.getDecorView() : null;
         if (android.os.Build.VERSION.SDK_INT >= 26 && decor != null && decor.getWidth() > 0 && decor.getHeight() > 0) {
@@ -200,19 +183,19 @@ public final class SettingsMenu {
                 android.graphics.Bitmap shot = android.graphics.Bitmap.createBitmap(decor.getWidth(), decor.getHeight(),
                         android.graphics.Bitmap.Config.ARGB_8888);
                 android.view.PixelCopy.request(app, shot,
-                        result -> open(compatibility, result == android.view.PixelCopy.SUCCESS ? shot : null),
+                        result -> open(result == android.view.PixelCopy.SUCCESS ? shot : null),
                         new android.os.Handler(android.os.Looper.getMainLooper()));
                 return;
             } catch (Throwable ignored) {
             }
         }
-        open(compatibility, null);
+        open(null);
     }
 
     /** The picture of Instagram behind the menu, zoomed in its place; null when there's none. */
     private ImageView backdrop;
 
-    private void open(boolean compatibility, android.graphics.Bitmap shot) {
+    private void open(android.graphics.Bitmap shot) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         dialog = new Dialog(activity, dark
                 ? android.R.style.Theme_DeviceDefault_NoActionBar
@@ -283,8 +266,6 @@ public final class SettingsMenu {
             }
         });
         push(this::buildPatchList, false);
-        if (compatibility) push(this::buildCompatibilityPage, false);
-        if (startOnChangelog) push(this::buildChangelogPage, false);
         if (startOnPatch != null) {
             PatchSettings patch = startOnPatch;
             push(() -> buildPatchPage(patch), false);
@@ -1369,68 +1350,6 @@ public final class SettingsMenu {
         return shell(rootBackLabel, true, "Patches", list, null, null);
     }
 
-    /** Community themes' pages, made the first time Community is opened. */
-    private app.southstar21.extension.instagram.community.Pages communityPages;
-
-    private void openCommunity() {
-        if (!app.southstar21.extension.instagram.community.CommunityPatch.isIncluded()) {
-            push(this::buildCommunityPage, true);
-            return;
-        }
-        communityPages().open();
-    }
-
-    /** Report a bug: Community's bug pages, or GitHub's own form without the Community patch. */
-    private void openBugReports() {
-        if (!app.southstar21.extension.instagram.community.Community.canReport()) {
-            app.southstar21.extension.instagram.community.Community.openNewIssue(activity);
-            return;
-        }
-        communityPages().openBugs();
-    }
-
-    /** A new bug report about {@code patch}, from the foot of its page. */
-    private void reportBug(PatchSettings patch) {
-        if (!app.southstar21.extension.instagram.community.Community.canReport()) {
-            app.southstar21.extension.instagram.community.Community.openNewIssue(activity);
-            return;
-        }
-        communityPages().reportBug(patch.title);
-    }
-
-    private app.southstar21.extension.instagram.community.Pages communityPages() {
-        if (communityPages == null) {
-            communityPages = app.southstar21.extension.instagram.community.Community.pages(activity,
-                    new app.southstar21.extension.instagram.community.Host() {
-                        @Override
-                        public void push(PageBuilder page) {
-                            SettingsMenu.this.push((LatePage) page::build, true);
-                        }
-
-                        @Override
-                        public void back() {
-                            pop();
-                        }
-
-                        @Override
-                        public void refresh() {
-                            refreshTop();
-                        }
-
-                        @Override
-                        public View frame(String backLabel, String title, LinearLayout content) {
-                            return page(backLabel, title, content, null);
-                        }
-
-                        @Override
-                        public LinearLayout list() {
-                            return pageList();
-                        }
-                    });
-        }
-        return communityPages;
-    }
-
     /** Builds the page on top again in place, scrolled where it was. */
     private void refreshTop() {
         if (animating || stack.isEmpty() || pages.getChildCount() == 0) return;
@@ -1442,139 +1361,6 @@ public final class SettingsMenu {
         restoreScroll(old, fresh);
     }
 
-    /** Without the Community patch: what it is, and how to get it. */
-    private View buildCommunityPage() {
-        return app.southstar21.extension.instagram.community.Community.unavailablePage(activity, () -> {
-            if (!pop()) close();
-        });
-    }
-
-    /** Every version's changes for Instagram, newest first, one card each. */
-    private View buildChangelogPage() {
-        Fluid.Palette p = pal();
-        LinearLayout list = pageList();
-        list.addView(bigTitle("Changelog", "Instagram changes only"));
-
-        // Pre-releases or releases: opens on the kind that's installed.
-        List<Changelog.Version> all = Changelog.all();
-        int pre = 0;
-        for (Changelog.Version v : all) if (v.name.contains("-")) pre++;
-        boolean anyPre = pre > 0, anyRelease = pre < all.size();
-        LinearLayout cards = new LinearLayout(activity);
-        cards.setOrientation(LinearLayout.VERTICAL);
-        int[] shown = {Changelog.installed() != null && Changelog.installed().contains("-") || !anyRelease ? 0 : 1};
-        Runnable fill = () -> {
-            cards.removeAllViews();
-            for (Changelog.Version version : all) {
-                if (anyPre && anyRelease && version.name.contains("-") != (shown[0] == 0)) continue;
-                LinearLayout.LayoutParams cardLp = matchWrap();
-                cardLp.topMargin = dp(12);
-                cards.addView(WhatsNew.releaseCard(activity, p, version), cardLp);
-            }
-        };
-        if (anyPre && anyRelease) {
-            Fluid.Segmented kinds = new Fluid.Segmented(activity, p, new String[]{"Pre-releases", "Releases"},
-                    shown[0], 40, 14);
-            kinds.setListener(index -> {
-                shown[0] = index;
-                // The page keeps its height while the cards change, so it doesn't jump.
-                cards.setMinimumHeight(cards.getHeight());
-                fill.run();
-                cards.post(() -> cards.setMinimumHeight(0));
-            });
-            LinearLayout.LayoutParams kindsLp = matchWrap();
-            kindsLp.topMargin = dp(12);
-            list.addView(kinds, kindsLp);
-        }
-        fill.run();
-        list.addView(cards, matchWrap());
-        list.addView(sectionFooter("Other apps' changes and the links to commits and issues are left out."));
-        return page("Patches", "Changelog", list, null);
-    }
-
-    /** Which HushGram settings break these patches, and where in HushGram to turn them off. */
-    private View buildCompatibilityPage() {
-        LinearLayout list = pageList();
-        boolean installed = Compatibility.hushGramInstalled();
-        List<Compatibility.Clash> clashes = Compatibility.active();
-        boolean ok = clashes.isEmpty();
-
-        LinearLayout header = new LinearLayout(activity);
-        header.setOrientation(LinearLayout.VERTICAL);
-        header.setGravity(Gravity.CENTER_HORIZONTAL);
-        header.setPadding(dp(16), dp(8), dp(16), dp(8));
-        ImageView icon = new ImageView(activity);
-        icon.setImageDrawable(Icons.tile(ok ? Icons.Glyph.CHECK : Icons.Glyph.WARNING, ok ? GREEN : ORANGE, density));
-        header.addView(icon, new LinearLayout.LayoutParams(dp(64), dp(64)));
-        TextView name = text("HushGram", 24, textPrimary, true);
-        name.setTag("bar_anchor");
-        name.setGravity(Gravity.CENTER);
-        name.setPadding(0, dp(12), 0, 0);
-        header.addView(name);
-        TextView about = text("Some HushGram settings break these patches when both are on. This page "
-                + "lists the ones you have on and turns them off for you.", 15, textSecondary, false);
-        about.setGravity(Gravity.CENTER);
-        about.setPadding(0, dp(6), 0, 0);
-        header.addView(about);
-        list.addView(header);
-
-        if (!installed) {
-            list.addView(sectionHeader(null));
-            LinearLayout card = cardView();
-            card.addView(statusRow(Icons.Glyph.CHECK, GREEN, "You're good",
-                    "HushGram isn't installed, so nothing clashes."));
-            list.addView(card);
-            list.addView(sectionFooter("If you also patch Instagram with HushGram, the settings of it that "
-                    + "clash with these patches show up here."));
-            return tagged(page("Patches", "HushGram", list, null), "HushGram", icon);
-        }
-
-        if (Compatibility.hushGramPaused()) {
-            list.addView(sectionHeader(null));
-            LinearLayout card = cardView();
-            card.addView(statusRow(Icons.Glyph.CHECK, GREEN, "HushGram is paused",
-                    "All its settings are off until you resume it, so nothing clashes."));
-            list.addView(card);
-        } else if (ok) {
-            list.addView(sectionHeader(null));
-            LinearLayout card = cardView();
-            card.addView(statusRow(Icons.Glyph.CHECK, GREEN, "You're good",
-                    "None of your HushGram settings clash with these patches."));
-            list.addView(card);
-        } else {
-            list.addView(sectionHeader(clashes.size() == 1 ? "Turn this off" : "Turn these off"));
-            LinearLayout card = cardView();
-            for (int i = 0; i < clashes.size(); i++) {
-                Compatibility.Clash clash = clashes.get(i);
-                if (i > 0) card.addView(dividerView(false));
-                card.addView(clashRow(clash));
-            }
-            list.addView(card);
-            if (clashes.size() > 1) {
-                list.addView(sectionHeader(null));
-                LinearLayout all = cardView();
-                all.addView(actionRow(Icons.Glyph.CHECK, GREEN, "Turn all off", pal().accent,
-                        () -> fixed(Compatibility.turnOffAll(clashes))));
-                list.addView(all);
-            }
-            list.addView(sectionFooter("Turn off changes the setting in HushGram. You can also turn it off "
-                    + "there, or turn off the patch it breaks in this menu."));
-        }
-
-        list.addView(sectionHeader(null));
-        LinearLayout open = cardView();
-        open.addView(actionRow(Icons.Glyph.PATCH, pal().accent, "Open HushGram settings", pal().accent, () -> {
-            dialog.dismiss();
-            if (!Compatibility.openHushGramSettings(activity)) {
-                Toast.makeText(activity, "Open HushGram settings from the top of Instagram's Settings "
-                        + "and activity.", Toast.LENGTH_LONG).show();
-            }
-        }));
-        list.addView(open);
-        list.addView(sectionFooter("They also open from Piko's settings."));
-        return tagged(page("Patches", "HushGram", list, null), "HushGram", icon);
-    }
-
     /** An icon, a title and a summary, with nothing to tap. */
     private View statusRow(Icons.Glyph glyph, int color, String title, String summary) {
         LinearLayout row = rowContainer(dp(60));
@@ -1583,38 +1369,6 @@ public final class SettingsMenu {
         lp.leftMargin = dp(12);
         row.addView(labels(title, summary, false), lp);
         return row;
-    }
-
-    /** A clashing setting: its name, what it breaks, where it is in HushGram, and a button to turn it off. */
-    private View clashRow(Compatibility.Clash clash) {
-        Fluid.Palette p = pal();
-        LinearLayout row = settingRow(lineIcon("warning", p.warn), 22, 0);
-        row.setBackground(null);
-        LinearLayout labels = labels(clash.setting, clash.problem, false);
-        TextView where = Fluid.text(activity, "In " + clash.where()
-                + (clash.restart ? ". Needs a restart." : "."), 13, p.sub, Typeface.DEFAULT);
-        where.setPadding(0, dp(6), dp(8), 0);
-        labels.addView(where);
-        row.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView button = Fluid.text(activity, "Turn off", 14, p.accent, Fluid.BOLD);
-        button.setGravity(Gravity.CENTER);
-        button.setPadding(dp(14), dp(9), dp(14), dp(9));
-        button.setBackground(Fluid.pill(p.idle));
-        Fluid.press(button, 0.96f, 0.96f);
-        button.setContentDescription("Turn off " + clash.setting + " in HushGram");
-        button.setOnClickListener(v -> fixed(Compatibility.turnOff(clash)));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.leftMargin = dp(4);
-        row.addView(button, lp);
-        return row;
-    }
-
-    /** After turning HushGram settings off: shows the restart banner if needed, and redraws the page. */
-    private void fixed(boolean restart) {
-        if (restart) markRestartNeeded();
-        replaceTop();
     }
 
     /** Opens a patch's full screen editor that is its page; the list refreshes once it closes. */
@@ -1698,75 +1452,11 @@ public final class SettingsMenu {
             list.addView(reset, resetLp);
         }
 
-        addSomethingWrong(list, patch);
-
         View built = TextUtils.isEmpty(patch.aboutWhat)
                 ? page("Patches", patch.title, list, null)
                 : page("Patches", patch.title, list, null, topButton("help", "What " + patch.title + " is",
                 () -> push(() -> buildAboutPage(patch), true)));
         return tagged(built, patch.title, tile);
-    }
-
-    /**
-     * The foot of a patch's page, "Something wrong?": a bug report about it, and the issues
-     * already open on GitHub for it (how many, once Community's privacy policy is agreed to).
-     */
-    private void addSomethingWrong(LinearLayout list, PatchSettings patch) {
-        try {
-            list.addView(sectionHeader("Something wrong?"));
-            LinearLayout card = cardView();
-            boolean inApp = app.southstar21.extension.instagram.community.Community.canReport();
-            card.addView(footerRow("bug", "Report a bug with " + patch.title, inApp
-                    ? "Opens a report with this patch and its settings filled in."
-                    : "Opens an issue form on GitHub.", null, () -> reportBug(patch)));
-            card.addView(dividerView(true));
-            TextView[] count = new TextView[1];
-            View known = footerRow("list", "Known issues", "Open on GitHub for " + patch.title
-                    + ". Yours may be there already.", count, () -> app.southstar21.extension.instagram.community
-                    .Community.openKnownIssues(activity, patch.title));
-            card.addView(known);
-            list.addView(card);
-            app.southstar21.extension.instagram.community.Community.knownIssues(patch.title, (open, error) -> {
-                if (open == null || !known.isAttachedToWindow() && known.getParent() == null) return;
-                View sub = known.findViewWithTag("row_sub");
-                if (sub instanceof TextView) {
-                    ((TextView) sub).setText((open == 1 ? "1 open" : open + " open") + " on GitHub for "
-                            + patch.title + ". Yours may be there already.");
-                }
-                if (count[0] != null && open > 0) {
-                    count[0].setText(open + " open");
-                    count[0].setVisibility(View.VISIBLE);
-                }
-            });
-        } catch (Throwable t) {
-            android.util.Log.e("southstar21", "Something wrong? failed", t);
-        }
-    }
-
-    /** A row of "Something wrong?": a line icon, words, a count pill if asked for, and a chevron. */
-    private View footerRow(String icon, String title, String summary, TextView[] pill, Runnable onClick) {
-        Fluid.Palette p = pal();
-        LinearLayout row = settingRow(lineIcon(icon), 22, 0);
-        row.setMinimumHeight(dp(62));
-        row.addView(labels(title, summary, false), new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (pill != null) {
-            TextView count = Fluid.text(activity, "", 12, p.accent, Fluid.BOLD);
-            count.setSingleLine(true);
-            count.setBackground(Fluid.pill((p.accent & 0x00FFFFFF) | 0x1F000000));
-            count.setPadding(dp(9), dp(4), dp(9), dp(4));
-            count.setVisibility(View.GONE);
-            LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            countLp.leftMargin = dp(10);
-            row.addView(count, countLp);
-            pill[0] = count;
-        }
-        row.addView(chevron());
-        row.setOnClickListener(v -> {
-            if (!animating) onClick.run();
-        });
-        return row;
     }
 
     /**

@@ -24,7 +24,6 @@
     <td valign="top">
       <ul>
         <li>Liquid Glass tab bar in two styles</li>
-        <li>Community: glass bar themes shared by other people, and bug reports from the app</li>
         <li>Conscious gate: a daily scroll budget</li>
         <li>Reels out of the feed and Explore</li>
         <li>No ads, full size profile pictures</li>
@@ -44,7 +43,6 @@
 3. Patch it in Morphe Manager, choose your patches and install. Uninstall the Play Store version first: the patched app is signed with a different key.
 
 > [!NOTE]
-> **Instagram with HushGram:** both can be patched in together, but a few HushGram settings break these patches (Glass tab bar, for one, makes the navigation bar disappear). **Compatibility** in the patches menu on your profile lists the ones you have on and turns them off for you. Turning one on in HushGram's settings shows a warning, and you can keep it on or turn it straight back off. While Glass tab bar hides the bar, a badge at the bottom of the screen takes you there.
 
 > [!WARNING]
 > The terms of Instagram don't allow modified clients. Use these patches at your own risk.
@@ -52,16 +50,15 @@
 ## Patches
 
 <!-- PATCHES_START -->
-**[v1.0.1](https://github.com/georgearn/instanavbar_patch/releases/tag/v1.0.1)**, 10 patches. Click a patch for its settings and how it works.
+**[v1.0.1](https://github.com/georgearn/instanavbar_patch/releases/tag/v1.0.1)**, 9 patches. Click a patch for its settings and how it works.
 
 <details open>
-<summary><b>Instagram</b>&nbsp;&nbsp;10 patches, 457.0.0.55.73</summary>
+<summary><b>Instagram</b>&nbsp;&nbsp;9 patches, 457.0.0.55.73</summary>
 <br>
 
 | Patch | What it does | Selected |
 |-------|--------------|:--------:|
 | [Bypass signature check](#bypass-signature-check) | Stops Instagram rejecting apps by their signature, which a patched app no longer matches. | Yes |
-| [Community](#community) | Beta. Adds Community, Liquid Glass bar themes shared by other people, and Bug reports, to report a bug from the app without a GitHub account. It talks to the southstar21 Patches server, but only after you open one of them and agree. Your Instagram account is never used. Privacy policy: github.com/southstar21dev/southstar21-patches-community/blob/main/PRIVACY.md | Yes |
 | [Conscious gate](#conscious-gate) | Gives the home feed, Reels, Explore and stories a daily time budget. In the last 15 seconds they frost over and can only be scrolled, then a gate closes them until the next day. Searching for people, messages and profiles keep working. Off until you switch it on in the settings. | Yes |
 | [Disable Reels](#disable-reels) | Removes reels from the home feed and Explore, and stops scrolling from one reel to the next. Each part is off until you switch it on in the settings. | Yes |
 | [Hide ads](#hide-ads) | Removes sponsored posts, stories and reels, and ad units in the home feed. Each part can be switched off in the settings. | Yes |
@@ -203,30 +200,6 @@ Instagram checks its own signature, which a patched app no longer matches. This 
 
 Removes the popup Instagram shows once the installed version has aged, asking you to update.
 
-### Community
-
-Beta. Adds **Community**, a gallery of Liquid Glass bar themes that other people made in the glass garage, and **Report a bug**, both on the settings menu's Home. It's included by default, but nothing is sent anywhere until you open one of them and agree to the [privacy policy](https://github.com/southstar21dev/southstar21-patches-community/blob/main/PRIVACY.md). Your Instagram account is never used.
-
-- **Browse.** Theme of the month, Trending this week, Most added and Just shared, a search, and leaderboards of themes and creators, this month or all time.
-- **Try on my bar.** A theme's page draws its bar live; *Try on my bar* opens it in the glass garage, where you can keep it or go back.
-- **Share and rate.** Share your own build from the garage's share sheet with *Share to Community*. New themes are checked before they show in the gallery, and your Profile shows each one as *In review*, *Live* or *Not accepted*. Sharing and rating need an account (Google or GitHub); browsing and trying don't.
-- **Profile.** Your handle, your avatar from a built-in set, your themes, and a *Danger zone* that deletes your account with everything you shared.
-
-#### Report a bug
-
-Report a bug from the app, without a GitHub account. The *Report a bug* row is on the menu's Home, and every patch page ends with *Report a bug with* that patch and its known issues.
-
-- **The form** asks which patch it's about (or that you can't tell), what happened and the steps. Switches add the phone and app details, the patch's settings (choices and switches only, never typed text), up to 4 screenshots, and whether Piko or HushGram are installed. Before sending, it shows the issue exactly as it will read on GitHub.
-- **Checked first.** Reports are read before they become issues on this repo, posted by the project's bot account. Signed in with GitHub, *Mention me* adds your GitHub name so you're notified.
-- **Your reports** shows each one's state (being checked, open, fixed, closed) and the replies on GitHub, and *Open issues* lists the bugs already reported, so you can look there first. Deleting a report removes it from the server and blanks its issue's text.
-
-<details>
-<summary>How it works</summary>
-
-Community talks to the southstar21 Patches server ([southstar21-patches-community](https://github.com/southstar21dev/southstar21-patches-community), PocketBase), never to Instagram. Themes are glass bar build codes, so no pictures are stored: every preview is drawn from the code. Bug reports wait on the server until they're approved, then become GitHub issues, and GitHub's webhook brings replies and closes back to them.
-
-</details>
-
 ### Mascot
 
 Beta. It's included by default, and stays out of sight until you switch it on in the settings menu. A little drawn friend that lives on the tab bar.
@@ -248,11 +221,11 @@ The mascot is drawn with paths in an overlay only as big as itself, started from
 
 Patched together with [Piko](https://github.com/crimera/piko), Instagram gets a **southstar21 Patches** entry on the first page of Piko's settings. There is no icon of its own: without Piko's settings in the app, the menu has no entry, and Piko has to be patched in first. It opens a menu listing every patch you included, each with its own page where it can be switched on and off and configured.
 
-Patches you didn't select in Morphe Manager aren't listed. With the Community patch included, the menu also has **Community** and **Report a bug**. **Compatibility** lists settings of other patches you have, like HushGram's, that break these ones and turns them off for you, **Changelog** shows what's new in each release, **Restart Instagram** applies settings that only take effect at launch, and **Reset all settings** puts everything back to its defaults.
+Patches you didn't select in Morphe Manager aren't listed. **Restart Instagram** applies settings that only take effect at launch, and **Reset all settings** puts everything back to its defaults.
 
 ## Contributing
 
-Bug reports, ideas and code are welcome. On Instagram, the quickest way to report a bug is **Report a bug** in the settings menu. See [CONTRIBUTING.md](CONTRIBUTING.md) for the other ways to report a bug, request a feature, build the patches and add your own.
+Bug reports, ideas and code are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the other ways to report a bug, request a feature, build the patches and add your own.
 
 ## Credits
 

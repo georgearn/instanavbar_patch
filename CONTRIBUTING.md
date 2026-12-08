@@ -11,7 +11,6 @@ Thanks for helping out. Bug reports, ideas and code are all welcome. Following t
 
 ## Reporting a bug
 
-On Instagram with the Community patch included, the easiest way is **Report a bug** in the southstar21 Patches menu: it fills in your phone, the app and patches versions and the patch's settings for you, takes screenshots, and needs no GitHub account. Reports are checked before they become issues here.
 
 Otherwise, use the [bug report form](https://github.com/southstar21dev/southstar21-patches/issues/new?template=bug_report.yml). A good report has:
 
