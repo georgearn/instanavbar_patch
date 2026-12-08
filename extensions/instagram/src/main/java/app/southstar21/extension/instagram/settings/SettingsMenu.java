@@ -1148,24 +1148,11 @@ public final class SettingsMenu {
     // Home: everything under the logo.
 
     /**
-     * The first page under its logo: the version, search, Community, the patches with their
-     * colored icons, then Compatibility, App and Updates.
+     * The first page: search, the patches with their colored icons, then App.
      */
-    private void buildHome(LinearLayout list, float logoUnit) {
+    private void buildHome(LinearLayout list) {
         Fluid.Palette p = pal();
-        TextView subtitle = Fluid.text(activity, "southstar21 Patches for Instagram", 14, p.sub, Typeface.DEFAULT);
-        subtitle.setTag("bar_anchor");
-        subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(dp(4), Math.max(0, dp(8) - Math.round(Logo.PAD_BOTTOM * logoUnit)), dp(4), 0);
-        list.addView(subtitle, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
-        String version = app.southstar21.extension.instagram.BuildConfig.PATCHES_VERSION;
-        TextView versionLine = Fluid.text(activity, version.startsWith("v") ? version : "v" + version, 12, p.sub,
-                Typeface.DEFAULT);
-        versionLine.setGravity(Gravity.CENTER);
-        versionLine.setPadding(dp(4), dp(6), dp(4), dp(2));
-        list.addView(versionLine, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT));
+        list.addView(bigTitle("Patches", null));
 
         int searchable = searchIndex().size();
         if (searchable > 0) {
@@ -1174,20 +1161,6 @@ public final class SettingsMenu {
             searchLp.topMargin = dp(14);
             list.addView(search, searchLp);
         }
-
-        // Community first, above the patches.
-        list.addView(homeHeading("Community"));
-        LinearLayout community = homeCard();
-        community.addView(homeRow(PatchIcons.tile(Icons.Glyph.COMMUNITY, PURPLE, density, 34), true, "Community",
-                true, app.southstar21.extension.instagram.community.CommunityPatch.isIncluded()
-                        ? "Glass themes from other people" : "Glass themes from other people. Needs its patch.",
-                null, p.text, true, this::openCommunity));
-        community.addView(homeDivider(true));
-        community.addView(homeRow(PatchIcons.tile(Icons.Glyph.BUG, BUG_RED, density, 34), true, "Report a bug",
-                true, app.southstar21.extension.instagram.community.Community.canReport()
-                        ? "No account needed. You can follow it here once it's on GitHub."
-                        : "Opens an issue form on GitHub", null, p.text, true, this::openBugReports));
-        list.addView(community);
 
         List<PatchSettings> patches = Settings.includedPatches();
         if (patches.isEmpty()) {
@@ -1217,11 +1190,6 @@ public final class SettingsMenu {
                     + " on. Patches not selected in Morphe Manager aren't listed."));
         }
 
-        list.addView(homeHeading("Compatibility"));
-        LinearLayout compat = homeCard();
-        compat.addView(homeCompatibilityRow());
-        list.addView(compat);
-
         list.addView(homeHeading("App"));
         LinearLayout app = homeCard();
         app.addView(homeRow(PatchIcons.line("restart", p.icon, density, 22), false, "Restart Instagram", null, null,
@@ -1240,35 +1208,6 @@ public final class SettingsMenu {
                             })));
         }
         list.addView(app);
-
-        // Last: what's new after updates, and every change so far.
-        list.addView(homeHeading("Updates"));
-        LinearLayout updates = homeCard();
-        updates.addView(switchRow(WhatsNew.SHOW, WhatsNew.SHOW.title, WhatsNew.SHOW.summary, null));
-        updates.addView(homeDivider(false));
-        String installed = Changelog.installed();
-        updates.addView(homeRow(PatchIcons.line("news", p.icon, density, 22), false, "Changelog", null,
-                installed.startsWith("v") ? installed : "v" + installed, p.text, true,
-                () -> push(this::buildChangelogPage, true)));
-        list.addView(updates);
-    }
-
-    /** The HushGram row: a shield while nothing clashes, a warning and the count when something does. */
-    private View homeCompatibilityRow() {
-        Fluid.Palette p = pal();
-        List<Compatibility.Clash> clashes = Compatibility.active();
-        String summary;
-        if (!Compatibility.hushGramInstalled()) summary = "Not installed. Nothing clashes.";
-        else if (Compatibility.hushGramPaused()) summary = "Paused. Nothing clashes.";
-        else if (clashes.isEmpty()) summary = "No clashes";
-        else summary = clashes.size() == 1 ? "1 of its settings clashes. Tap to see which."
-                    : clashes.size() + " of its settings clash. Tap to see which.";
-        boolean ok = clashes.isEmpty();
-        int warn = dark ? 0xFFFB923C : 0xFFC2410C;
-        View row = homeRow(PatchIcons.line(ok ? "shield" : "warning", ok ? p.icon : warn, density, 22), false,
-                "HushGram", summary, ok ? null : String.valueOf(clashes.size()), p.text, true,
-                () -> push(this::buildCompatibilityPage, true));
-        return row;
     }
 
     /** A solid card for the home's rows. */
@@ -1426,27 +1365,8 @@ public final class SettingsMenu {
     private View buildPatchList() {
         LinearLayout list = pageList();
 
-        // southstar21.dev logo, centered, the glass one from the README for this theme. Its view
-        // is taller than the 26dp lettering, to leave room for the shadow.
-        ImageView logo = new ImageView(activity);
-        logo.setImageDrawable(new Logo(dark));
-        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        logo.setContentDescription("southstar21.dev");
-        // Holding the logo replays the first-launch welcome.
-        logo.setOnLongClickListener(v -> {
-            v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
-            WhatsNew.showWelcome(activity, dialog != null ? dialog.getWindow() : activity.getWindow(), this::closeThen);
-            return true;
-        });
-        float logoUnit = dp(26) / Logo.HEIGHT;
-        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                Math.round((Logo.HEIGHT + Logo.PAD_TOP + Logo.PAD_BOTTOM) * logoUnit));
-        logoParams.setMargins(dp(12), Math.max(0, dp(8) - Math.round(Logo.PAD_TOP * logoUnit)), dp(12), 0);
-        list.addView(logo, logoParams);
-        buildHome(list, logoUnit);
-        return shell(rootBackLabel, true, "Patches", list, null, null,
-                topButton("help", "About these patches", () -> WhatsNew.showWelcome(activity,
-                        dialog != null ? dialog.getWindow() : activity.getWindow(), this::closeThen)));
+        buildHome(list);
+        return shell(rootBackLabel, true, "Patches", list, null, null);
     }
 
     /** Community themes' pages, made the first time Community is opened. */

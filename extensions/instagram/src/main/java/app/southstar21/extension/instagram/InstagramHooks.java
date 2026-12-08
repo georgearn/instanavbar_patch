@@ -7,13 +7,11 @@ import android.util.Log;
 
 import java.lang.ref.WeakReference;
 
-import app.southstar21.extension.instagram.compat.Compatibility;
 import app.southstar21.extension.instagram.consciousgate.ConsciousGatePatch;
 import app.southstar21.extension.instagram.mascot.MascotPatch;
 import app.southstar21.extension.instagram.liquidglass.LiquidGlassNavBarPatch;
 import app.southstar21.extension.instagram.settings.RestartSplash;
 import app.southstar21.extension.instagram.settings.Settings;
-import app.southstar21.extension.instagram.settings.WhatsNew;
 
 /**
  * Shared entry point, called from InstagramMainActivity.onWindowFocusChanged by the
@@ -111,10 +109,6 @@ public final class InstagramHooks {
             if (MascotPatch.SETTINGS.isIncluded()) {
                 MascotPatch.onMainActivityFocusChanged(activity);
             }
-            Compatibility.checkOnLaunch(activity);
-            Compatibility.onFocus(activity);
-            // Once: thanks on the first launch, or what's new after an update.
-            WhatsNew.onLaunch(activity);
         } catch (Throwable t) {
             // Never take the app down over a patch.
             Log.e(TAG, "Main activity hook failed", t);
