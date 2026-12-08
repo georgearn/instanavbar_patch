@@ -52,7 +52,7 @@
 ## Patches
 
 <!-- PATCHES_START -->
-**[v1.0.0](https://github.com/georgearn/instanavbar_patch/releases/tag/v1.0.0)**, 10 patches. Click a patch for its settings and how it works.
+**[v1.0.1](https://github.com/georgearn/instanavbar_patch/releases/tag/v1.0.1)**, 10 patches. Click a patch for its settings and how it works.
 
 <details open>
 <summary><b>Instagram</b>&nbsp;&nbsp;10 patches, 457.0.0.55.73</summary>

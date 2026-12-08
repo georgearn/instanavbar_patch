@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/georgearn/instanavbar_patch/compare/v1.0.0...v1.0.1) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Trim the settings menu ([8d305e2](https://github.com/georgearn/instanavbar_patch/commit/8d305e2ba106ed4924c5d27524722fa0516b9312))
+
 ## 1.0.0 (2026-12-08)
 
 ### 🐛 Bug Fixes
