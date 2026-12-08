@@ -1,3 +1,9 @@
+## [1.0.2](https://github.com/georgearn/instanavbar_patch/compare/v1.0.1...v1.0.2) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Remove the Community patch and the social parts of the menu ([54fd75b](https://github.com/georgearn/instanavbar_patch/commit/54fd75b67b3d86163fa97839fe961ed2a47e41e3))
+
 ## [1.0.1](https://github.com/georgearn/instanavbar_patch/compare/v1.0.0...v1.0.1) (2026-12-08)
 
 ### 🐛 Bug Fixes
