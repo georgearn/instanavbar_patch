@@ -3,15 +3,10 @@
 </p>
 
 <p align="center">
-  <a href="https://morphe.software/add-source?github=southstar21dev/southstar21-patches"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/button-add-to-morphe-dark.svg"><img alt="Add to Morphe" src=".github/readme/button-add-to-morphe-light.svg" height="70"></picture></a>
   <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/button-changelog-dark.svg"><img alt="Changelog" src=".github/readme/button-changelog-light.svg" height="70"></picture></a>
-  <a href="https://ko-fi.com/southstar21dev"><img alt="Buy me a coffee on Ko-fi" src=".github/readme/button-kofi.svg" height="66"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/southstar21dev/southstar21-patches/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/southstar21dev/southstar21-patches?sort=semver&label=Release&style=flat&labelColor=30363d&color=0B0B0F"></a>
-  <a href="https://github.com/southstar21dev/southstar21-patches/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/southstar21dev/southstar21-patches/total?label=Downloads&style=flat&labelColor=30363d&color=0B0B0F"></a>
-  <a href="https://github.com/southstar21dev/southstar21-patches/actions/workflows/release.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/southstar21dev/southstar21-patches/release.yml?branch=main&label=Build&style=flat&labelColor=30363d"></a>
   <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-0B0B0F?style=flat&labelColor=30363d"></a>
   <br>
   <!-- APP_BADGES_START -->
@@ -44,7 +39,7 @@
 
 ## Install
 
-1. Install [Morphe Manager](https://morphe.software) 2.10.2 or newer, then tap **Add to Morphe** above, or add `https://github.com/southstar21dev/southstar21-patches` as a patch source by hand.
+1. Install [Morphe Manager](https://morphe.software) 2.10.2 or newer, then add `https://github.com/georgearn/instanavbar_patch` as a patch source.
 2. Download the app's **APKM** bundle from APKMirror, in the version listed under [Patches](#patches).
 3. Patch it in Morphe Manager, choose your patches and install. Uninstall the Play Store version first: the patched app is signed with a different key.
 
@@ -258,16 +253,6 @@ Patches you didn't select in Morphe Manager aren't listed. With the Community pa
 ## Contributing
 
 Bug reports, ideas and code are welcome. On Instagram, the quickest way to report a bug is **Report a bug** in the settings menu. See [CONTRIBUTING.md](CONTRIBUTING.md) for the other ways to report a bug, request a feature, build the patches and add your own.
-
-## Star history
-
-<p align="center">
-  <a href="https://star-history.com/#southstar21dev/southstar21-patches&Date"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=southstar21dev/southstar21-patches&type=Date&theme=dark"><img alt="Star history" src="https://api.star-history.com/svg?repos=southstar21dev/southstar21-patches&type=Date" width="600"></picture></a>
-</p>
-
-## Support
-
-The patches are free. If they make your apps nicer to use and you'd like to say thanks, you can [buy me a coffee on Ko-fi](https://ko-fi.com/southstar21dev).
 
 ## Credits
 
