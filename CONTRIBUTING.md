@@ -7,7 +7,7 @@ Thanks for helping out. Bug reports, ideas and code are all welcome. Following t
 - **Search first.** Check [open and closed issues](https://github.com/southstar21dev/southstar21-patches/issues?q=is%3Aissue). Duplicates get closed.
 - **One thing per issue.** One bug, or one idea. Lists of ideas get closed; open one issue for each.
 - **Use a supported version.** Only the app versions listed under [Patches](README.md#patches) in the README are supported. Update before reporting.
-- **Only Instagram and YouTube Music.** Requests for other apps are closed.
+- **Only Instagram.** Requests for other apps are closed.
 
 ## Reporting a bug
 

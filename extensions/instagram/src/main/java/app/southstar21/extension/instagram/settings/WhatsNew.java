@@ -6,11 +6,8 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -144,8 +141,7 @@ public final class WhatsNew {
 
     /**
      * Like {@link #showWelcome(Activity, Window)}; {@code closeBehind} closes what it's over (the
-     * menu) and runs what it's given once that's gone, so "Show me" points at the button on the
-     * profile itself, not under a menu that's still open.
+     * menu) and runs what it's given once that's gone, so "Open it" opens the menu on its own.
      */
     public static void showWelcome(Activity activity, Window behind, java.util.function.Consumer<Runnable> closeBehind) {
         View decor = behind != null ? behind.getDecorView() : null;
@@ -232,15 +228,13 @@ public final class WhatsNew {
         body.setPadding(0, dp(activity, 8), 0, 0);
         card.addView(body);
 
-        // A small copy of the profile's top bar, the settings button ringed, and the two steps.
+        // The two steps to the menu.
         LinearLayout guide = new LinearLayout(activity);
         guide.setOrientation(LinearLayout.VERTICAL);
         guide.setBackground(round(inset, dp(activity, 22)));
         guide.setPadding(dp(activity, 10), dp(activity, 12), dp(activity, 10), dp(activity, 14));
-        guide.addView(new ProfileBar(activity, dark), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(activity, 52)));
-        guide.addView(step(activity, "1", "Open your profile tab", null, textSecondary, 12));
-        guide.addView(step(activity, "2", "Tap", "at the top right", textSecondary, 8));
+        guide.addView(step(activity, "1", "Open Piko's settings", textSecondary, 0));
+        guide.addView(step(activity, "2", "Tap southstar21 Patches", textSecondary, 8));
         LinearLayout.LayoutParams guideLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         guideLp.topMargin = dp(activity, 18);
@@ -249,7 +243,7 @@ public final class WhatsNew {
         LinearLayout buttons = new LinearLayout(activity);
         TextView later = BottomSheet.plain(activity, p, "Later", dialog::dismiss);
         buttons.addView(later, new LinearLayout.LayoutParams(0, dp(activity, 52), 1f));
-        TextView show = Fluid.button(activity, p, "Show me", true, () -> {
+        TextView show = Fluid.button(activity, p, "Open it", true, () -> {
             dialog.dismiss();
             if (closeBehind != null) closeBehind.accept(() -> showMe(activity));
             else showMe(activity);
@@ -287,8 +281,8 @@ public final class WhatsNew {
         card.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(460).setInterpolator(LAND).start();
     }
 
-    /** "1  Open your profile tab", or "2  Tap [the button] at the top right". */
-    private static View step(Activity activity, String number, String before, String after, int color, int top) {
+    /** "1  Open Piko's settings": a numbered step. */
+    private static View step(Activity activity, String number, String label, int color, int top) {
         LinearLayout row = new LinearLayout(activity);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(activity, 6), dp(activity, top), dp(activity, 6), 0);
@@ -297,363 +291,20 @@ public final class WhatsNew {
         n.setGravity(Gravity.CENTER);
         n.setBackground(round(ACCENT, dp(activity, 11)));
         row.addView(n, new LinearLayout.LayoutParams(dp(activity, 22), dp(activity, 22)));
-        TextView a = text(activity, before, 14, color, false);
+        TextView a = text(activity, label, 14, color, false);
         a.setPadding(dp(activity, 8), 0, 0, 0);
         row.addView(a);
-        if (after != null) {
-            SlidersIcon icon = new SlidersIcon(activity, color);
-            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(activity, 20), dp(activity, 20));
-            iconLp.leftMargin = iconLp.rightMargin = dp(activity, 4);
-            row.addView(icon, iconLp);
-            row.addView(text(activity, after, 14, color, false));
-        }
         return row;
     }
 
-    /** The settings button's icon: two sliders, like the one on the profile. */
-    private static final class SlidersIcon extends View {
-        private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint knob = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private int fill = Color.TRANSPARENT;
-
-        SlidersIcon(Activity activity, int color) {
-            super(activity);
-            float d = activity.getResources().getDisplayMetrics().density;
-            line.setStyle(Paint.Style.STROKE);
-            line.setStrokeCap(Paint.Cap.ROUND);
-            line.setStrokeWidth(1.8f * d);
-            line.setColor(color);
-            knob.setStyle(Paint.Style.STROKE);
-            knob.setStrokeWidth(1.8f * d);
-            knob.setColor(color);
-        }
-
-        void fill(int color) {
-            fill = color;
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            float s = Math.min(getWidth(), getHeight()), u = s / 24f;
-            float ox = (getWidth() - s) / 2f, oy = (getHeight() - s) / 2f;
-            f.setColor(fill);
-            drawSliders(canvas, ox, oy, s, line, knob, f);
-        }
-    }
-
-    /**
-     * The settings button's three lines with a knob on each, as {@link ProfileSettingsButton}
-     * draws them, in a {@code size} square at {@code left}, {@code top}. {@code fill} clears
-     * behind the knobs (transparent for none).
-     */
-    static void drawSliders(Canvas canvas, float left, float top, float size, Paint line, Paint knob, Paint fill) {
-        float u = size / 24f, r = 2.6f * u;
-        float[] rows = {0.22f, 0.5f, 0.78f};
-        float[] knobs = {0.68f, 0.32f, 0.58f};
-        for (int i = 0; i < rows.length; i++) {
-            float y = top + size * rows[i];
-            float kx = left + size * knobs[i];
-            canvas.drawLine(left + 2 * u, y, kx - r, y, line);
-            canvas.drawLine(kx + r, y, left + size - 2 * u, y, line);
-            if (fill != null) canvas.drawCircle(kx, y, r, fill);
-            canvas.drawCircle(kx, y, r, knob);
-        }
-    }
-
-    /** A profile's top bar in small: a name, then the settings button, ringed, and two more. */
-    private static final class ProfileBar extends View {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path();
-        private final RectF rect = new RectF();
-        private final boolean dark;
-        private final float d;
-        private final long start = System.nanoTime();
-
-        ProfileBar(Activity activity, boolean dark) {
-            super(activity);
-            this.dark = dark;
-            d = activity.getResources().getDisplayMetrics().density;
-            setContentDescription("The settings button is at the top right of your profile");
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            float w = getWidth(), h = getHeight(), cy = h / 2f;
-            int ink = dark ? Color.WHITE : Color.BLACK;
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(dark ? 0xFF000000 : Color.WHITE);
-            rect.set(0, 0, w, h);
-            canvas.drawRoundRect(rect, 14 * d, 14 * d, paint);
-            // The username, as a bar: whoever's it is, after the new post "+" at the left.
-            paint.setColor(dark ? 0xFF3A3A3C : 0xFFD1D1D6);
-            rect.set(44 * d, cy - 6 * d, 44 * d + Math.min(96 * d, w * 0.3f), cy + 6 * d);
-            canvas.drawRoundRect(rect, 6 * d, 6 * d, paint);
-
-            float step = 40 * d, right = w - 8 * d;
-            float menuX = right - step / 2f, threadsX = menuX - step, settingsX = threadsX - step;
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(2 * d);
-            paint.setStrokeCap(Paint.Cap.ROUND);
-            paint.setColor(ink);
-            // As on the profile: "+" at the left; at the right the settings button, a round
-            // button and the menu lines.
-            float addX = 22 * d;
-            canvas.drawLine(addX, cy - 8 * d, addX, cy + 8 * d, paint);
-            canvas.drawLine(addX - 8 * d, cy, addX + 8 * d, cy, paint);
-            canvas.drawCircle(threadsX, cy, 9 * d, paint);
-            for (int i = -1; i <= 1; i++) canvas.drawLine(menuX - 9 * d, cy + i * 6 * d, menuX + 9 * d, cy + i * 6 * d, paint);
-            // The settings button, as it's drawn on the profile.
-            float icon = 22 * d;
-            drawSliders(canvas, settingsX - icon / 2f, cy - icon / 2f, icon, paint, paint, null);
-            // A blue ring round it, and one pulsing out of it.
-            float t = ((System.nanoTime() - start) / 1e6f % 1600f) / 1600f;
-            paint.setColor(ACCENT);
-            paint.setStrokeWidth(2.5f * d);
-            canvas.drawCircle(settingsX, cy, 17 * d, paint);
-            paint.setAlpha(Math.round(255 * (1 - t)));
-            canvas.drawCircle(settingsX, cy, (17 + 9 * t) * d, paint);
-            paint.setAlpha(255);
-            postInvalidateOnAnimation();
-        }
-    }
 
     // endregion
 
     // region Show me
 
-    /** Goes to the profile and spotlights the real settings button; else just opens the menu. */
+    /** Opens the menu, from the welcome card. */
     private static void showMe(Activity activity) {
-        int tabId = activity.getResources().getIdentifier("profile_tab", "id", activity.getPackageName());
-        View tab = tabId != 0 ? activity.findViewById(tabId) : null;
-        if (tab != null) tab.performClick();
-        Handler handler = new Handler(Looper.getMainLooper());
-        long until = System.currentTimeMillis() + 3000;
-        Runnable look = new Runnable() {
-            @Override
-            public void run() {
-                View button = findButton(activity.getWindow().getDecorView());
-                if (button != null && button.isShown() && button.getWidth() > 0) {
-                    // A moment for the profile to finish drawing, for the picture behind.
-                    handler.postDelayed(() -> spotlight(activity, button), 250);
-                } else if (System.currentTimeMillis() < until) {
-                    handler.postDelayed(this, 150);
-                } else {
-                    SettingsMenu.show(activity);
-                }
-            }
-        };
-        handler.postDelayed(look, 250);
-    }
-
-    private static View findButton(View view) {
-        if (view instanceof ProfileSettingsButton && view.isShown()) return view;
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View found = findButton(group.getChildAt(i));
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * The profile, blurred and dimmed, but for a clear circle round the settings button with a
-     * ring pulsing out of it, and a bubble under it saying what it is.
-     */
-    private static void spotlight(Activity activity, View button) {
-        Window app = activity.getWindow();
-        View decor = app.getDecorView();
-        if (Build.VERSION.SDK_INT < 26 || decor.getWidth() == 0) {
-            SettingsMenu.show(activity, button);
-            return;
-        }
-        Bitmap shot = Bitmap.createBitmap(decor.getWidth(), decor.getHeight(), Bitmap.Config.ARGB_8888);
-        try {
-            PixelCopy.request(app, shot, result -> {
-                if (result == PixelCopy.SUCCESS && !activity.isFinishing()) showSpotlight(activity, button, shot);
-                else SettingsMenu.show(activity, button);
-            }, new Handler(Looper.getMainLooper()));
-        } catch (Throwable t) {
-            SettingsMenu.show(activity, button);
-        }
-    }
-
-    private static void showSpotlight(Activity activity, View button, Bitmap shot) {
-        boolean dark = dark(activity);
-        Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar);
-        FrameLayout root = new FrameLayout(activity);
-
-        ImageView blurred = new ImageView(activity);
-        blurred.setImageBitmap(shot);
-        blurred.setScaleType(ImageView.ScaleType.MATRIX);
-        if (Build.VERSION.SDK_INT >= 31) {
-            float r = dp(activity, 14);
-            blurred.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(r, r,
-                    android.graphics.Shader.TileMode.CLAMP));
-        }
-        root.addView(blurred, new FrameLayout.LayoutParams(shot.getWidth(), shot.getHeight()));
-        Hole hole = new Hole(activity, shot);
-        root.addView(hole, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
-        // The dim and the circle never change: kept as a picture, only the pulse draws again.
-        hole.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        Pulse pulse = new Pulse(activity);
-        root.addView(pulse, new FrameLayout.LayoutParams(0, 0));
-
-        // The bubble: what it is, and Got it.
-        LinearLayout bubble = new LinearLayout(activity);
-        bubble.setOrientation(LinearLayout.VERTICAL);
-        bubble.setClickable(true);
-        Fluid.Palette p = Fluid.Palette.of(activity);
-        bubble.setBackground(Fluid.card(activity, p, 24));
-        bubble.setElevation(dp(activity, 16));
-        bubble.setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 16), dp(activity, 12));
-        TextView here = text(activity, "Your settings are here", 16, p.text, true);
-        here.setTypeface(Fluid.BOLD);
-        bubble.addView(here);
-        TextView say = text(activity, "Every patch, its options and the Glass garage. Tap it any time.", 14,
-                p.sub, false);
-        say.setPadding(0, dp(activity, 4), 0, 0);
-        bubble.addView(say);
-        TextView ok = Fluid.button(activity, p, "Got it", true, dialog::dismiss);
-        ok.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        ok.setPadding(dp(activity, 20), 0, dp(activity, 20), 0);
-        LinearLayout.LayoutParams okLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, 40));
-        okLp.gravity = Gravity.END;
-        okLp.topMargin = dp(activity, 10);
-        bubble.addView(ok, okLp);
-        int bubbleW = Math.min(dp(activity, 260), activity.getResources().getDisplayMetrics().widthPixels - dp(activity, 32));
-        root.addView(bubble, new FrameLayout.LayoutParams(bubbleW, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        root.setOnTouchListener((v, e) -> {
-            if (e.getActionMasked() != MotionEvent.ACTION_UP) return true;
-            dialog.dismiss();
-            // A tap on the button itself opens the menu, as it would.
-            if (hole.contains(e.getX(), e.getY())) SettingsMenu.show(activity, button);
-            return true;
-        });
-
-        dialog.setContentView(root);
-        Window window = dialog.getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.setStatusBarColor(Color.TRANSPARENT);
-            window.setNavigationBarColor(Color.TRANSPARENT);
-            window.setWindowAnimations(0);
-        }
-        root.setAlpha(0f);
-        dialog.show();
-        root.post(() -> {
-            // Lines the picture up with the screen, wherever this window starts on it.
-            int[] rootAt = new int[2], decorAt = new int[2], at = new int[2];
-            root.getLocationOnScreen(rootAt);
-            activity.getWindow().getDecorView().getLocationOnScreen(decorAt);
-            button.getLocationOnScreen(at);
-            float dx = decorAt[0] - rootAt[0], dy = decorAt[1] - rootAt[1];
-            blurred.setTranslationX(dx);
-            blurred.setTranslationY(dy);
-            float cx = at[0] - rootAt[0] + button.getWidth() / 2f, cy = at[1] - rootAt[1] + button.getHeight() / 2f;
-            hole.place(cx, cy, dp(activity, 30), dx, dy);
-            pulse.place(cx, cy, dp(activity, 30));
-            float bx = Math.max(dp(activity, 16), Math.min(root.getWidth() - bubbleW - dp(activity, 16), cx - bubbleW * 0.62f));
-            bubble.setTranslationX(bx);
-            bubble.setTranslationY(cy + dp(activity, 46));
-            bubble.setPivotX(cx - bx);
-            bubble.setPivotY(0);
-            bubble.setScaleX(0.94f);
-            bubble.setScaleY(0.94f);
-            bubble.setAlpha(0f);
-            root.animate().alpha(1f).setDuration(240).start();
-            bubble.animate().alpha(1f).scaleX(1f).scaleY(1f).setStartDelay(120).setDuration(380).setInterpolator(LAND).start();
-        });
-    }
-
-    /** The dim over the blurred picture, with a clear circle of the sharp one and its ring. */
-    private static final class Hole extends View {
-        private final Bitmap shot;
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path circle = new Path();
-        private final float d;
-        private float cx = -1000, cy = -1000, r, dx, dy;
-
-        Hole(Activity activity, Bitmap shot) {
-            super(activity);
-            this.shot = shot;
-            d = activity.getResources().getDisplayMetrics().density;
-        }
-
-        void place(float cx, float cy, float r, float dx, float dy) {
-            this.cx = cx;
-            this.cy = cy;
-            this.r = r;
-            this.dx = dx;
-            this.dy = dy;
-            invalidate();
-        }
-
-        boolean contains(float x, float y) {
-            float ax = x - cx, ay = y - cy;
-            return ax * ax + ay * ay <= r * r;
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            circle.reset();
-            circle.addCircle(cx, cy, r, Path.Direction.CW);
-            // The dim everywhere but the circle.
-            canvas.save();
-            canvas.clipOutPath(circle);
-            canvas.drawColor(0x61000000);
-            canvas.restore();
-            // The button as it is, sharp, in the circle.
-            canvas.save();
-            canvas.clipPath(circle);
-            canvas.drawBitmap(shot, dx, dy, null);
-            canvas.restore();
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(3 * d);
-            paint.setColor(Color.WHITE);
-            canvas.drawCircle(cx, cy, r, paint);
-        }
-    }
-
-    /** The ring pulsing out of the spotlight's circle, in a small view of its own (see Hole). */
-    private static final class Pulse extends View {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final float d;
-        private final long start = System.nanoTime();
-        private float r;
-
-        Pulse(Activity activity) {
-            super(activity);
-            d = activity.getResources().getDisplayMetrics().density;
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(3 * d);
-            paint.setColor(Color.WHITE);
-        }
-
-        /** Centers it on ({@code cx}, {@code cy}), with room for the ring at its widest and its stroke. */
-        void place(float cx, float cy, float r) {
-            this.r = r;
-            int size = (int) Math.ceil(2 * (r + 14 * d + 3 * d));
-            ViewGroup.LayoutParams lp = getLayoutParams();
-            lp.width = lp.height = size;
-            setLayoutParams(lp);
-            setTranslationX(cx - size / 2f);
-            setTranslationY(cy - size / 2f);
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            if (r <= 0f) return;
-            float t = ((System.nanoTime() - start) / 1e6f % 1600f) / 1600f;
-            paint.setAlpha(Math.round(230 * (1 - t)));
-            canvas.drawCircle(getWidth() / 2f, getHeight() / 2f, r + 14 * d * t, paint);
-            postInvalidateOnAnimation();
-        }
+        SettingsMenu.show(activity);
     }
 
     // endregion

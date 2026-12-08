@@ -31,22 +31,13 @@ internal object MainActivityConstructorFingerprint : Fingerprint(
     parameters = listOf(),
 )
 
-private const val SETTINGS_SCREEN_VIEW_MODEL = "Lcom/instagram/settings2/core/viewmodel/SettingsScreenViewModel;"
-
 /**
- * onCreateView of Instagram's settings screen fragment, the one that shows Settings and activity
- * and the screens opened from it. Its class is obfuscated, but it is the only fragment with a
- * static getter for its own SettingsScreenViewModel, a class Instagram keeps the name of.
+ * Piko's ScreenBuilder.buildSettingsPage, which fills the top page of Piko's settings. It's only
+ * there when Piko's Instagram patches are in the app, and it's where the menu's entry is added.
  */
-internal object SettingsScreenCreateViewFingerprint : Fingerprint(
-    name = "onCreateView",
-    returnType = "Landroid/view/View;",
-    parameters = listOf("Landroid/view/LayoutInflater;", "Landroid/view/ViewGroup;", "Landroid/os/Bundle;"),
-    custom = { _, classDef ->
-        classDef.methods.any { method ->
-            AccessFlags.STATIC.isSet(method.accessFlags) &&
-                method.returnType == SETTINGS_SCREEN_VIEW_MODEL &&
-                method.parameterTypes.map(Any::toString) == listOf(classDef.type)
-        }
-    },
+internal object PikoSettingsPageFingerprint : Fingerprint(
+    definingClass = "Lapp/morphe/extension/instagram/settings/preference/ScreenBuilder;",
+    name = "buildSettingsPage",
+    returnType = "V",
+    parameters = listOf(),
 )

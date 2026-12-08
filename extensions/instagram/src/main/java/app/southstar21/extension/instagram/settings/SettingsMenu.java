@@ -125,7 +125,7 @@ public final class SettingsMenu {
     }
 
     /**
-     * Opens the menu from the profile page's button: it grows out of {@code source} the way an
+     * Opens the menu from {@code source}: it grows out of {@code source} the way an
      * app opens from its icon on iOS, while the profile zooms in a little behind it.
      */
     public static void show(Activity activity, View source) {
@@ -1651,7 +1651,7 @@ public final class SettingsMenu {
             }
         }));
         list.addView(open);
-        list.addView(sectionFooter("They also open from the top of Instagram's Settings and activity."));
+        list.addView(sectionFooter("They also open from Piko's settings."));
         return tagged(page("Patches", "HushGram", list, null), "HushGram", icon);
     }
 
