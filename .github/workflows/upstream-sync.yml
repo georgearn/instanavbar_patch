@@ -1,0 +1,122 @@
+name: Upstream sync
+
+# Every day, merge southstar21dev/southstar21-patches main into this
+# fork's main. On a conflict this fork's side wins, so the trimmed
+# Instagram patches, the removed YouTube Music patches and this fork's
+# own versions, changelog and bundle stay
+# (.github/scripts/upstream-merge.sh). The merged patches are built
+# before the push. If the build fails, main is left alone, the merge
+# goes to the upstream-sync/failed branch and the run reports why.
+# After a push, the Release workflow runs, and semantic-release
+# publishes new patches when upstream brought a feat, fix or perf.
+#
+# Optional secret SYNC_TOKEN: a token with contents and workflows write
+# access. With it, upstream changes to .github/workflows are merged too
+# and the push itself starts Release. Without it they are left out and
+# listed in the run summary.
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # 05:17 UTC, 07:17 in Chisinau
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  packages: read
+  actions: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_URL: https://github.com/southstar21dev/southstar21-patches.git
+  UPSTREAM_BRANCH: main
+  TARGET_BRANCH: main
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_SYNC_TOKEN: ${{ secrets.SYNC_TOKEN != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TARGET_BRANCH }}
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Merge upstream
+        id: merge
+        env:
+          KEEP_UPSTREAM_WORKFLOWS: ${{ env.HAS_SYNC_TOKEN }}
+          SYNC_REPORT: ${{ runner.temp }}/sync-report.md
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash .github/scripts/upstream-merge.sh
+
+      - name: Setup Java
+        if: steps.merge.outputs.changed == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        if: steps.merge.outputs.changed == 'true'
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: true
+
+      - name: Build the merged patches
+        if: steps.merge.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./gradlew generatePatchesList --no-daemon
+
+      - name: Push the merge
+        if: steps.merge.outputs.changed == 'true'
+        env:
+          REPORT: ${{ runner.temp }}/sync-report.md
+        run: |
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+
+      # A push made with GITHUB_TOKEN starts no workflow, so start
+      # Release here. With SYNC_TOKEN the push has started it already.
+      - name: Start Release
+        if: steps.merge.outputs.changed == 'true' && env.HAS_SYNC_TOKEN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release.yml --ref "$TARGET_BRANCH"
+
+      - name: Report a failed sync
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/sync-report.md
+          MERGED: ${{ steps.merge.outputs.merged }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          branch=upstream-sync/failed
+          if [ -n "$MERGED" ]; then
+            git push --force origin "$MERGED:refs/heads/$branch" || MERGED=
+          fi
+          {
+            echo "The upstream sync failed, so \`$TARGET_BRANCH\` was not changed."
+            echo
+            echo "Run: $RUN_URL"
+            if [ -n "$MERGED" ]; then
+              echo
+              echo "The merge is on \`$branch\` for a look."
+            fi
+            if [ -f "$REPORT" ]; then
+              echo
+              cat "$REPORT"
+            fi
+          } > "$RUNNER_TEMP/failure.md"
+          bash .github/scripts/notify.sh "Upstream sync needs attention" "$RUNNER_TEMP/failure.md"
