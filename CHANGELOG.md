@@ -1,3 +1,10 @@
+## [1.0.3](https://github.com/georgearn/instanavbar_patch/compare/v1.0.2...v1.0.3) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* Name the fork in every gh call ([f826ade](https://github.com/georgearn/instanavbar_patch/commit/f826ade77b13f19a3c08b481296f01e6b2e1f91d))
+* Point gh at this fork, not upstream ([f128172](https://github.com/georgearn/instanavbar_patch/commit/f1281722d372bf2e7a8e568aed05ad2834fb9c75))
+
 ## [1.0.2](https://github.com/georgearn/instanavbar_patch/compare/v1.0.1...v1.0.2) (2026-12-08)
 
 ### 🐛 Bug Fixes
