@@ -1,0 +1,8 @@
+# Upstream changes the sync never takes, so what this fork removed
+# stays removed. Git pathspecs, one per line.
+# YouTube Music patches (removed in 36b418f).
+extensions/youtubemusic
+patches/src/main/kotlin/app/southstar21/patches/youtubemusic
+# Instagram Community patch (removed in 54fd75b).
+extensions/instagram/src/main/java/app/southstar21/extension/instagram/community
+patches/src/main/kotlin/app/southstar21/patches/instagram/misc/community
