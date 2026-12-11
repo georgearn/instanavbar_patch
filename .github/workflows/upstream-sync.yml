@@ -31,6 +31,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # gh picks the "upstream" remote over origin when both exist, so pin
+  # every gh call to this fork.
+  GH_REPO: ${{ github.repository }}
   UPSTREAM_URL: https://github.com/southstar21dev/southstar21-patches.git
   UPSTREAM_BRANCH: main
   TARGET_BRANCH: main
@@ -92,7 +95,7 @@ jobs:
         if: steps.merge.outputs.changed == 'true' && env.HAS_SYNC_TOKEN != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run release.yml --ref "$TARGET_BRANCH"
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH"
 
       - name: Report a failed sync
         if: failure()
