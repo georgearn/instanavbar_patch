@@ -1,6 +1,6 @@
 name: Upstream sync
 
-# Every hour, merge southstar21dev/southstar21-patches main into this
+# Every day, merge southstar21dev/southstar21-patches main into this
 # fork's main. On a conflict this fork's side wins, so the trimmed
 # Instagram patches, the removed YouTube Music patches and this fork's
 # own versions, changelog and bundle stay
@@ -17,7 +17,7 @@ name: Upstream sync
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 5 * * *" # 05:17 UTC, 07:17 in Chisinau
   workflow_dispatch:
 
 permissions:
