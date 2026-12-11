@@ -31,6 +31,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # gh picks the "upstream" remote over origin when both exist, so pin
+  # every gh call to this fork.
+  GH_REPO: ${{ github.repository }}
   UPSTREAM_URL: https://github.com/southstar21dev/southstar21-patches.git
   UPSTREAM_BRANCH: main
   TARGET_BRANCH: main
