@@ -194,13 +194,31 @@ final class HeaderBlurController {
                 @Override
                 public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
                     v.removeOnLayoutChangeListener(this);
-                    // Scroll after this layout pass has finished positioning the items.
-                    v.post(() -> {
-                        if (anchor.getParent() != v || !v.isAttachedToWindow()) return;
-                        int[] now = new int[2];
-                        anchor.getLocationInWindow(now);
-                        int drift = now[1] - before;
-                        if (drift != 0) v.scrollBy(0, drift);
+                    // Scroll after this layout pass has finished positioning the items. A list
+                    // sitting at its top can ignore the scroll (newer Instagram builds do, and
+                    // leave the stories row under the header until the first scroll), so the
+                    // check is repeated for a few frames, and a scroll that moved nothing is
+                    // followed by a one pixel nudge down and back, which makes the list place
+                    // its items again.
+                    v.post(new Runnable() {
+                        private int tries;
+                        private int lastDrift;
+
+                        @Override
+                        public void run() {
+                            if (anchor.getParent() != v || !v.isAttachedToWindow()) return;
+                            int[] now = new int[2];
+                            anchor.getLocationInWindow(now);
+                            int drift = now[1] - before;
+                            if (drift == 0) return;
+                            if (drift == lastDrift) {
+                                v.scrollBy(0, 1);
+                                v.scrollBy(0, -1);
+                            }
+                            v.scrollBy(0, drift);
+                            lastDrift = drift;
+                            if (++tries < 6) v.postOnAnimation(this);
+                        }
                     });
                 }
             });
