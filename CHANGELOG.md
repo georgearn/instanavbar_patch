@@ -1,3 +1,9 @@
+## [1.0.6](https://github.com/georgearn/instanavbar_patch/compare/v1.0.5...v1.0.6) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Re-anchor the home list through its layout manager after the header shift ([743ddb3](https://github.com/georgearn/instanavbar_patch/commit/743ddb31bbb2bcd22db023a3da95e0d63946ffcc))
+
 ## [1.0.5](https://github.com/georgearn/instanavbar_patch/compare/v1.0.4...v1.0.5) (2026-12-14)
 
 ### 🐛 Bug Fixes
