@@ -1,3 +1,9 @@
+## [1.0.9](https://github.com/georgearn/instanavbar_patch/compare/v1.0.8...v1.0.9) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Stop shifting the home list for the header blur ([b2e922f](https://github.com/georgearn/instanavbar_patch/commit/b2e922f7b0e10c7c0c53eeb132c9532dc6ef8ee4))
+
 ## [1.0.8](https://github.com/georgearn/instanavbar_patch/compare/v1.0.7...v1.0.8) (2026-12-14)
 
 ### 🐛 Bug Fixes
