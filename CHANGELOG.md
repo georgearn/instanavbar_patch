@@ -1,3 +1,9 @@
+## [1.0.5](https://github.com/georgearn/instanavbar_patch/compare/v1.0.4...v1.0.5) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Keep retrying the list realignment after the header shift ([ef0013e](https://github.com/georgearn/instanavbar_patch/commit/ef0013e88ebfce185e9890c452dacf49c8fa99be))
+
 ## [1.0.4](https://github.com/georgearn/instanavbar_patch/compare/v1.0.3...v1.0.4) (2026-12-14)
 
 ### 🐛 Bug Fixes
