@@ -72,6 +72,82 @@ final class HeaderBlurController {
     private final ArrayList<View> found = new ArrayList<>();
     /** What was shifted, by list; only weakly holds its views. */
     private static final WeakHashMap<View, TopShift> shifts = new WeakHashMap<>();
+
+    /** Where a list was scrolled to while its page was showing, to put it back when the page returns. */
+    private static final class ListPlace {
+        boolean shown;
+        int position = -1;
+        int offset;
+        int restoreFrames;
+    }
+
+    private static final WeakHashMap<View, ListPlace> places = new WeakHashMap<>();
+
+    /**
+     * Instagram keeps the home page's views when you switch tabs and shows them again, and the
+     * list can come back laid out from its old item coordinates, which is wrong now the shift
+     * has changed its padding (the stories row ends up under the header). So the list's place
+     * (the first item showing and where it sits under the padding) is remembered while the page
+     * shows, and put back through the list's own layout manager for a few frames after it returns.
+     */
+    private static void keepListPlace(View list, boolean shown) {
+        if (!(list instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) list;
+        ListPlace place = places.get(list);
+        if (place == null) {
+            place = new ListPlace();
+            places.put(list, place);
+        }
+        if (!shown) {
+            place.shown = false;
+            return;
+        }
+        if (!place.shown) {
+            place.shown = true;
+            if (place.position >= 0) place.restoreFrames = 12;
+        }
+        if (group.getChildCount() == 0) return;
+        if (place.restoreFrames > 0) {
+            place.restoreFrames--;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (adapterPosition(group, child) != place.position) continue;
+                if (child.getTop() - group.getPaddingTop() == place.offset) {
+                    place.restoreFrames = 0;
+                    return;
+                }
+                break;
+            }
+            scrollToPosition(group, place.position, place.offset);
+            return;
+        }
+        View first = group.getChildAt(0);
+        int position = adapterPosition(group, first);
+        if (position < 0) return;
+        place.position = position;
+        place.offset = first.getTop() - group.getPaddingTop();
+    }
+
+    private static int adapterPosition(ViewGroup list, View child) {
+        try {
+            return (Integer) list.getClass().getMethod("getChildAdapterPosition", View.class).invoke(list, child);
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    /** Has a RecyclerView's LinearLayoutManager lay the list out with {@code position} {@code offset} px under its padding. */
+    private static boolean scrollToPosition(ViewGroup list, int position, int offset) {
+        try {
+            Object manager = list.getClass().getMethod("getLayoutManager").invoke(list);
+            if (manager == null) return false;
+            manager.getClass().getMethod("scrollToPositionWithOffset", int.class, int.class)
+                    .invoke(manager, position, offset);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
     private final int[] location = new int[2];
     private long lastScan;
     private long scanEveryFrameUntil;
@@ -418,6 +494,7 @@ final class HeaderBlurController {
         View scroller = scroller(h);
         enforceTitle(h, scroller, tray != 0);
         if (h.shift != null && h.shift.apply(inset)) relaidOut = true;
+        if (scroller != null) keepListPlace(scroller, h.page.isShown() && wrapper.getHeight() > 0 && onScreen(h.page));
         if (scroller != null && inset > 0) {
             // The list's padding now covers the status bar: let content show there.
             if (scroller instanceof ViewGroup && ((ViewGroup) scroller).getClipToPadding()) {
