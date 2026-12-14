@@ -1,3 +1,9 @@
+## [1.0.8](https://github.com/georgearn/instanavbar_patch/compare/v1.0.7...v1.0.8) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Look for the home list again so a wrapper isn't kept as the list ([9fa2c59](https://github.com/georgearn/instanavbar_patch/commit/9fa2c5991b6f69624df3651569da02e7881874d8))
+
 ## [1.0.7](https://github.com/georgearn/instanavbar_patch/compare/v1.0.6...v1.0.7) (2026-12-14)
 
 ### 🐛 Bug Fixes
