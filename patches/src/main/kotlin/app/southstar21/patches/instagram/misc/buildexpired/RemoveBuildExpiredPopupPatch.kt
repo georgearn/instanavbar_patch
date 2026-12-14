@@ -15,7 +15,14 @@ internal object SnoozeExpirationManagerInitFingerprint : Fingerprint(
         returnType = "Z",
     ),
     name = "<init>",
-    parameters = listOf("L", "L", "L", "L", "L", "L", "L", "L", "L", "I", "Z", "Z"),
+    // The count of leading object parameters changes between builds (9 in 456/457, 8 in 458),
+    // so only the shape is matched: objects, then the age int, then two booleans.
+    custom = { method, _ ->
+        val types = method.parameterTypes.map { it.toString() }
+        types.size >= 4 &&
+            types.takeLast(3) == listOf("I", "Z", "Z") &&
+            types.dropLast(3).all { it.startsWith("L") }
+    },
 )
 
 // Ported from https://github.com/brosssh/instagram-morphe-patches-library (GPLv3).
@@ -28,10 +35,10 @@ val removeBuildExpiredPopupPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_INSTAGRAM)
 
     execute {
-        // p10 is the age in days, always report a build that is 1 day old.
-        SnoozeExpirationManagerInitFingerprint.method.addInstruction(
-            0,
-            "const/4 p10, 0x1"
-        )
+        val method = SnoozeExpirationManagerInitFingerprint.method
+        // The age in days is the "I" parameter; p0 is `this`, so it sits at p<index + 1>.
+        // Always report a build that is 1 day old.
+        val ageRegister = method.parameterTypes.indexOfFirst { it.toString() == "I" } + 1
+        method.addInstruction(0, "const/4 p$ageRegister, 0x1")
     }
 }
