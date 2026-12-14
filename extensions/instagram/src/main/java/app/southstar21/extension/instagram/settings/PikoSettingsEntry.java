@@ -36,8 +36,8 @@ public final class PikoSettingsEntry {
             Context context = screen.getContext();
             Preference entry = new Preference(context);
             entry.setKey(KEY);
-            entry.setTitle("southstar21 Patches");
-            entry.setSummary("Liquid Glass and the other patches by southstar21");
+            entry.setTitle("Patches");
+            entry.setSummary("Liquid Glass and the other patches");
             entry.setPersistent(false);
             entry.setOnPreferenceClickListener(tapped -> {
                 Activity activity = activityOf(tapped.getContext());

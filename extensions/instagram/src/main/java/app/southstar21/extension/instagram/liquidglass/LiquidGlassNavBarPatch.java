@@ -38,7 +38,7 @@ public final class LiquidGlassNavBarPatch {
             0, 100, "%", () -> 50)
             .help("When the selection drop is pressed, its edge splits light into rainbow fringes, strongest at the corners, like real glass. Needs Android 13 or newer.");
     static final BooleanSetting SOUTHSTAR21_STYLE = new BooleanSetting("liquid_glass_southstar21_style",
-            "southstar21 style", "Thicker glass that bends what's behind it towards the edges. A press swells "
+            "Drop style", "Thicker glass that bends what's behind it towards the edges. A press swells "
             + "the selection into a magnifying drop of glass that wobbles and stretches as you drag it, "
             + "and the bar shrinks back, leans and glows under your finger.", false, false)
             .help("Changes how the bar moves and how thick its glass is. A press swells the selection into a magnifying drop that wobbles and stretches as you drag it, and the bar shrinks back behind it, leans and glows under your finger.");
@@ -47,7 +47,7 @@ public final class LiquidGlassNavBarPatch {
             false)
             .help("On stock iOS the selected tab's grey capsule stays grey while you press and drag it along "
                     + "the bar. Turn this on and it turns into a piece of clear glass instead, with a lit rim and "
-                    + "colored fringes at its edge. Applies to the iOS style; the southstar21 style always uses "
+                    + "colored fringes at its edge. Applies to the iOS style; the Drop style always uses "
                     + "its glass drop.");
     static final BooleanSetting GLASSY_PILL = new BooleanSetting("liquid_glass_glassy_pill",
             "3D selection pill", "The selected tab's pill gets a glass body with a highlight, rim and shadow.", false,
@@ -183,7 +183,7 @@ public final class LiquidGlassNavBarPatch {
             // The liquid glass is tuned in the garage, opened from its card in the header.
             .studio("Glass garage",
                     (activity, focus, onClose, from) -> GlassGarage.open(activity, null, onClose, focus),
-                    new SettingsGroup("Style", "The southstar21 style moves differently: the bar shrinks back "
+                    new SettingsGroup("Style", "The Drop style moves differently: the bar shrinks back "
                             + "and leans under your finger and the selection becomes a drop of glass.",
                             SOUTHSTAR21_STYLE),
                     new SettingsGroup("Glass", "Refraction needs Android 13+, blur needs Android 12+.",

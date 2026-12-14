@@ -16,12 +16,11 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Before Instagram restarts: a full screen with the southstar21.dev logo, "Applying changes" and
+ * Before Instagram restarts: a full screen with "Applying changes" and
  * a thin line filling up, then the restart.
  */
 public final class RestartSplash {
@@ -51,7 +50,6 @@ public final class RestartSplash {
     /** The splash's views, built the same before the restart and after it. */
     private static final class Screen {
         final FrameLayout root;
-        final ImageView logo;
         final TextView label;
         final Line line;
 
@@ -64,16 +62,6 @@ public final class RestartSplash {
             LinearLayout column = new LinearLayout(activity);
             column.setOrientation(LinearLayout.VERTICAL);
             column.setGravity(Gravity.CENTER_HORIZONTAL);
-
-            logo = new ImageView(activity);
-            logo.setImageDrawable(new Logo(dark));
-            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            logo.setContentDescription("southstar21.dev");
-            float unit = 40 * density / Logo.HEIGHT;
-            LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    Math.round((Logo.HEIGHT + Logo.PAD_TOP + Logo.PAD_BOTTOM) * unit));
-            logoLp.leftMargin = logoLp.rightMargin = Math.round(40 * density);
-            column.addView(logo, logoLp);
 
             label = new TextView(activity);
             label.setText("Applying changes");
@@ -111,7 +99,6 @@ public final class RestartSplash {
         dialog.setCancelable(false);
         Screen screen = new Screen(activity);
         FrameLayout root = screen.root;
-        ImageView logo = screen.logo;
         TextView label = screen.label;
         Line line = screen.line;
         dialog.setContentView(root);
@@ -124,16 +111,13 @@ public final class RestartSplash {
             window.setWindowAnimations(0);
         }
 
-        // The screen fades in, the logo rises into place, then the line fills.
+        // The screen fades in, then the line fills.
         float density = activity.getResources().getDisplayMetrics().density;
         root.setAlpha(0f);
-        logo.setTranslationY(10 * density);
-        logo.setAlpha(0f);
         label.setAlpha(0f);
         line.setAlpha(0f);
         dialog.show();
         root.animate().alpha(1f).setDuration(FADE_MS).setInterpolator(EASE).start();
-        logo.animate().alpha(1f).translationY(0f).setStartDelay(60).setDuration(520).setInterpolator(EASE).start();
         label.animate().alpha(1f).setStartDelay(200).setDuration(260).start();
         line.animate().alpha(1f).setStartDelay(200).setDuration(260).start();
         android.animation.ValueAnimator fill = android.animation.ValueAnimator.ofFloat(0f, 1f);

@@ -43,7 +43,7 @@ import java.util.Objects;
 
 
 /**
- * Full-screen southstar21 Patches menu.
+ * Full-screen Patches menu.
  * <p>
  * The first page lists every included patch; tapping one slides in that patch's own page
  * with its on/off switch and settings. Built from plain views so it needs no resources or

@@ -189,7 +189,7 @@ final class BuildCode {
 
     /** What Share sends: the build's name and code, and where to paste it. */
     static String message(String name, String code) {
-        return "My glass bar build \u201C" + name + "\u201D for southstar21 Patches: " + code
+        return "My glass bar build \u201C" + name + "\u201D for Patches: " + code
                 + "\nTo try it: Glass garage > Save and share > Load a build.";
     }
 

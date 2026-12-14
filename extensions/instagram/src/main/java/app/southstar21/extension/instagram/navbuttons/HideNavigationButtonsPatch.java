@@ -36,7 +36,7 @@ public final class HideNavigationButtonsPatch {
             "Choose which tabs to hide from the bottom bar.",
             HideNavigationButtonsPatch::isIncluded,
             new SettingsGroup("Hide",
-                    "Home and Profile always stay, the southstar21 Patches menu lives on Profile.",
+                    "Home and Profile always stay, the Patches menu lives on Profile.",
                     HIDE_SEARCH, HIDE_REELS, HIDE_CREATE, HIDE_MESSAGES, HIDE_ACTIVITY, HIDE_DYNAMIC))
             .icon(Icons.Glyph.TABS, 0xFF34C759)
             .about("Hides the tabs you pick from the bottom bar: Search and Explore, Reels, Create, Messages, "

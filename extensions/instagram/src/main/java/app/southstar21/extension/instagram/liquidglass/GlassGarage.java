@@ -289,7 +289,7 @@ final class GlassGarage {
                 .maskedBy(LiquidGlassNavBarPatch.SOUTHSTAR21_STYLE, st -> st == 0,
                         "The %s style has no drop.", 1,
                         "Switch style")
-                .maskOk("Shows: the southstar21 style swells into a drop."));
+                .maskOk("Shows: the Drop style swells into a drop."));
         motion.add(new Part(LiquidGlassNavBarPatch.GLASS_WHILE_DRAGGING).at("cap").dim().press()
                 .say(x -> x != 0 ? "Under your finger the capsule turns to clear glass."
                         : "The capsule stays grey while you drag it."));
@@ -567,7 +567,7 @@ final class GlassGarage {
         }
         if (setting instanceof ChoiceSetting) return ((ChoiceSetting) setting).labels[Math.max(0,
                 Math.min(((ChoiceSetting) setting).labels.length - 1, v))];
-        if (setting == LiquidGlassNavBarPatch.SOUTHSTAR21_STYLE) return v != 0 ? "southstar21" : "iOS";
+        if (setting == LiquidGlassNavBarPatch.SOUTHSTAR21_STYLE) return v != 0 ? "Drop" : "iOS";
         return v != 0 ? "On" : "Off";
     }
 
@@ -936,17 +936,6 @@ final class GlassGarage {
         card.setElevation(dp(24));
         card.setPadding(dp(22), dp(22), dp(22), dp(18));
         card.setClickable(true);
-
-        LinearLayout from = new LinearLayout(activity);
-        from.setGravity(Gravity.CENTER_VERTICAL);
-        from.addView(text("A note from", 13, subColor, false));
-        View logo = new View(activity);
-        logo.setBackground(new app.southstar21.extension.instagram.settings.Logo(pal.dark));
-        logo.setContentDescription("southstar21");
-        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(dp(146), dp(20));
-        logoLp.leftMargin = dp(4);
-        from.addView(logo, logoLp);
-        card.addView(from);
 
         TextView title = Fluid.text(activity, "Thanks for downloading my patch!", 24, textColor, Fluid.BOLD);
         title.setLetterSpacing(-0.01f);
@@ -4092,7 +4081,7 @@ final class GlassGarage {
         box.setPadding(dp(16), dp(10), dp(16), dp(6));
         LinearLayout row = new LinearLayout(activity);
         row.setBaselineAligned(false);
-        String[][] cards = {{"iOS", "Grey capsule, glides along the bar"}, {"southstar21", "Swells into a drop, bar leans in"}};
+        String[][] cards = {{"iOS", "Grey capsule, glides along the bar"}, {"Drop", "Swells into a drop, bar leans in"}};
         List<View> views = new ArrayList<>();
         List<RadioDot> dots = new ArrayList<>();
         for (int i = 0; i < 2; i++) {

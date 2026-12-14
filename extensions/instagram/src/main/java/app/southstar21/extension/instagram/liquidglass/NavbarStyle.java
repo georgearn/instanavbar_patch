@@ -88,7 +88,7 @@ final class NavbarStyle {
     static final IntSetting DROP_SIZE = new IntSetting("liquid_glass_drop_size",
             "Drop size", "How much the selection swells while pressed.", false,
             100, 170, "%", () -> 130)
-            .help("With the southstar21 style, pressing a tab swells the selection into a drop of glass. This sets how big the drop gets; past about 120% it pokes out of the bar.");
+            .help("With the Drop style, pressing a tab swells the selection into a drop of glass. This sets how big the drop gets; past about 120% it pokes out of the bar.");
 
     static final IntSetting SHRUNK_SIZE = new IntSetting("liquid_glass_shrunk_size",
             "Shrunk size", "The bar's size while shrunk by scrolling.", false,
