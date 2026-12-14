@@ -166,6 +166,7 @@ final class HeaderBlurController {
         /** Instagram's hairline under the header, or null. */
         final View divider;
         WeakReference<View> scroller;
+        long scrollerCheckedAt;
         TopShift shift;
         /** The icon buttons wearing glass circles, found again now and then. */
         final ArrayList<View> buttons = new ArrayList<>();
@@ -727,7 +728,16 @@ final class HeaderBlurController {
     /** The list scrolling under the header, found again whenever Instagram replaces it. */
     private View scroller(Header h) {
         View scroller = h.scroller != null ? h.scroller.get() : null;
-        if (scroller != null && scroller.isAttachedToWindow() && isInside(scroller, h.page)) return scroller;
+        if (scroller != null && scroller.isAttachedToWindow() && isInside(scroller, h.page)) {
+            // The list is looked for again now and then: one found while the page was still
+            // loading or coming back can be a wrapper around the real list, and the padding
+            // given to it never reaches the items (the stories row then sits under the header).
+            long now = SystemClock.uptimeMillis();
+            if (now - h.scrollerCheckedAt < 300) return scroller;
+            h.scrollerCheckedAt = now;
+            View better = findScroller(h);
+            if (better == null || better == scroller) return scroller;
+        }
         if (h.shift != null && h.shift.apply(0)) relaidOut = true;
         scroller = findScroller(h);
         h.scroller = scroller != null ? new WeakReference<>(scroller) : null;
