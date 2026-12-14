@@ -4,7 +4,10 @@ name: Upstream sync
 # fork's main. On a conflict this fork's side wins, so the trimmed
 # Instagram patches, the removed YouTube Music patches and this fork's
 # own versions, changelog and bundle stay
-# (.github/scripts/upstream-merge.sh). The merged patches are built
+# (.github/scripts/upstream-merge.sh). Files in .github/fork-fixes.txt
+# carry this fork's own fixes: when upstream changed one, the fork's
+# whole file is kept and the run summary lists it under "Fixes kept",
+# to check whether upstream now covers the fix. The merged patches are built
 # before the push. If the build fails, main is left alone, the merge
 # goes to the upstream-sync/failed branch and the run reports why.
 # After a push, the Release workflow runs, and semantic-release
