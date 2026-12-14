@@ -1,3 +1,10 @@
+## [1.0.4](https://github.com/georgearn/instanavbar_patch/compare/v1.0.3...v1.0.4) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Match build expired lockout constructor by shape for 458 ([20890ae](https://github.com/georgearn/instanavbar_patch/commit/20890ae413893d56a7cf2f852aab3100a14e1bbb))
+* **Instagram:** Read profile pictures through the user's data model on 458 ([e3fa597](https://github.com/georgearn/instanavbar_patch/commit/e3fa597ed7f03eaa2422c6ed4a91b7dcea687858))
+
 ## [1.0.3](https://github.com/georgearn/instanavbar_patch/compare/v1.0.2...v1.0.3) (2026-12-11)
 
 ### 🐛 Bug Fixes
