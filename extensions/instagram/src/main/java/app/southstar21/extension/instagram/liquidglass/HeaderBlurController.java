@@ -186,6 +186,30 @@ final class HeaderBlurController {
             return true;
         }
 
+        /**
+         * Asks a RecyclerView's LinearLayoutManager to lay the list out again with {@code anchor}
+         * at the same place in the window it was at {@code before}. Reflection, as the extension
+         * doesn't build against RecyclerView.
+         */
+        private static boolean reanchor(View list, View anchor, int before) {
+            try {
+                Class<?> type = list.getClass();
+                Object manager = type.getMethod("getLayoutManager").invoke(list);
+                if (manager == null) return false;
+                int position = (Integer) type.getMethod("getChildAdapterPosition", View.class).invoke(list, anchor);
+                if (position < 0) return false;
+                int[] at = new int[2];
+                list.getLocationInWindow(at);
+                // The offset is measured from the list's top edge after its padding.
+                int offset = before - at[1] - list.getPaddingTop();
+                manager.getClass().getMethod("scrollToPositionWithOffset", int.class, int.class)
+                        .invoke(manager, position, offset);
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
         private static void keepInPlace(View list, View anchor) {
             int[] at = new int[2];
             anchor.getLocationInWindow(at);
@@ -204,9 +228,20 @@ final class HeaderBlurController {
                         private int tries;
                         private int lastDrift;
 
+                        private boolean anchored;
+
                         @Override
                         public void run() {
                             if (anchor.getParent() != v || !v.isAttachedToWindow()) return;
+                            // First, have the list's own layout manager put the item back at the
+                            // offset it had, which it can do from any state, at the top too.
+                            if (!anchored) {
+                                anchored = true;
+                                if (reanchor(v, anchor, before)) {
+                                    v.postOnAnimation(this);
+                                    return;
+                                }
+                            }
                             int[] now = new int[2];
                             anchor.getLocationInWindow(now);
                             int drift = now[1] - before;
