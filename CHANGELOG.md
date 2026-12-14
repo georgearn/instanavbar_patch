@@ -1,3 +1,9 @@
+## [1.0.7](https://github.com/georgearn/instanavbar_patch/compare/v1.0.6...v1.0.7) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** Put the home list back where it was when its page returns ([368a754](https://github.com/georgearn/instanavbar_patch/commit/368a754208617660f84f52c0d9469309d679f6fd))
+
 ## [1.0.6](https://github.com/georgearn/instanavbar_patch/compare/v1.0.5...v1.0.6) (2026-12-14)
 
 ### 🐛 Bug Fixes
