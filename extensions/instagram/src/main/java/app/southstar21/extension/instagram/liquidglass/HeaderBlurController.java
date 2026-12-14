@@ -494,8 +494,10 @@ final class HeaderBlurController {
         int inset = statusBarInset(h.page);
         View scroller = scroller(h);
         enforceTitle(h, scroller, tray != 0);
-        if (h.shift != null && h.shift.apply(inset)) relaidOut = true;
-        if (scroller != null) keepListPlace(scroller, h.page.isShown() && wrapper.getHeight() > 0 && onScreen(h.page));
+        // The list isn't moved up behind the status bar and padded back down any more: on newer
+        // Instagram builds that left the stories row under the header after switching tabs. The
+        // list is only unclipped below, so posts still scroll up under the status bar.
+        if (h.shift != null && h.shift.apply(0)) relaidOut = true;
         if (scroller != null && inset > 0) {
             // The list's padding now covers the status bar: let content show there.
             if (scroller instanceof ViewGroup && ((ViewGroup) scroller).getClipToPadding()) {
