@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/georgearn/instanavbar_patch/compare/v1.1.0...v1.2.0) (2026-12-15)
+
+### ✨ New Features
+
+* **Instagram:** Swipe down on the bar to hide it, with a handle to bring it back ([759bb17](https://github.com/georgearn/instanavbar_patch/commit/759bb17d1217f6d58e65052b0df9d11ce0934fb9))
+
 ## [1.1.0](https://github.com/georgearn/instanavbar_patch/compare/v1.0.9...v1.1.0) (2026-12-15)
 
 ### ✨ New Features

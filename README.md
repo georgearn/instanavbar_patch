@@ -50,7 +50,7 @@
 ## Patches
 
 <!-- PATCHES_START -->
-**[v1.1.0](https://github.com/georgearn/instanavbar_patch/releases/tag/v1.1.0)**, 9 patches. Click a patch for its settings and how it works.
+**[v1.2.0](https://github.com/georgearn/instanavbar_patch/releases/tag/v1.2.0)**, 9 patches. Click a patch for its settings and how it works.
 
 <details open>
 <summary><b>Instagram</b>&nbsp;&nbsp;9 patches, 457.0.0.55.73</summary>
