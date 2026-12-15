@@ -1,0 +1,13 @@
+# Files that carry this fork's own fixes, which upstream doesn't have yet.
+# When the upstream sync finds that upstream changed one of these files,
+# it keeps this fork's whole file instead of mixing the two, and lists the
+# file in the run summary under "Fixes kept". Then check whether upstream
+# now fixes the same thing:
+#   - if it does, take upstream's file and remove its line here;
+#   - if it doesn't, bring upstream's other changes into the file by hand
+#     and keep the fix.
+# Git paths, one per line; a note after "#" says which fix it is.
+patches/src/main/kotlin/app/southstar21/patches/instagram/misc/buildexpired/RemoveBuildExpiredPopupPatch.kt # 20890ae lockout constructor matched by shape for 458
+patches/src/main/kotlin/app/southstar21/patches/instagram/layout/profilepicture/Fingerprints.kt # e3fa597 profile pictures through the user's data model on 458
+patches/src/main/kotlin/app/southstar21/patches/instagram/layout/profilepicture/ViewProfilePicturePatch.kt # e3fa597 profile pictures through the user's data model on 458
+extensions/instagram/src/main/java/app/southstar21/extension/instagram/liquidglass/HeaderBlurController.java # ef0013e..b2e922f home list stays in place under the header blur on 458
