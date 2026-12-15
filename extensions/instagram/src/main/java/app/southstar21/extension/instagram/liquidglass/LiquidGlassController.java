@@ -1187,6 +1187,12 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             String n = c.getName();
             scroller = n.endsWith("RecyclerView") || n.endsWith("NestedScrollView");
         }
+        // Instagram's build obfuscates classes, so the names above can miss: whatever scrolls
+        // vertically and is tall enough to be the page's list counts too.
+        if (!scroller && v instanceof ViewGroup && v.getHeight() > dp(200)
+                && (v.canScrollVertically(1) || v.canScrollVertically(-1))) {
+            scroller = true;
+        }
         if (scroller && v.getHeight() > 0) {
             int[] state = paddedScrollers.get(v);
             int current = v.getPaddingBottom();
