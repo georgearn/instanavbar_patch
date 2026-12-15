@@ -69,6 +69,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private boolean hiddenByUs;
     private View hiddenOnTab;
     private int bottomInset;
+    /** Instagram's own floating tab bar is in use: it sizes and places itself, we only add glass. */
+    private boolean nativeFloating;
     /** The bar's own bottom margin, and the one we gave it to follow the navigation bar gap. */
     private int baseBarMargin;
     private int appliedBarMargin = Integer.MIN_VALUE;
@@ -587,9 +589,14 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         stripNativeTabHighlights();
         enforceCreateCircle();
         enforceHidden();
-        updateSystemBarInsets();
-        enforceGeometry();
-        enforceContentMargins();
+        if (nativeFloating) {
+            bottomInset = 0;
+            enforceNativeGeometry();
+        } else {
+            updateSystemBarInsets();
+            enforceGeometry();
+            enforceContentMargins();
+        }
         enforceEdgeBlurs(live);
         enforceFloating();
     }
@@ -689,6 +696,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         for (int i = 0; i < bar.getChildCount(); i++) {
             View child = bar.getChildAt(i);
             if (child.getBackground() instanceof android.graphics.drawable.StateListDrawable) {
+                if (!preview) nativeFloating = true;
                 child.setBackground(null);
             }
         }
@@ -928,6 +936,36 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private static float luminance(int color) {
         return (0.2126f * Color.red(color) + 0.7152f * Color.green(color)
                 + 0.0722f * Color.blue(color)) / 255f;
+    }
+
+    /**
+     * With Instagram's floating bar the bar view already sits where it should and its containers
+     * are padded for it, so nothing is resized or moved: the glass pill is the bar less its own
+     * padding, and the lens and blur follow the bar's real size.
+     */
+    private void enforceNativeGeometry() {
+        int width = bar.getWidth();
+        if (width <= 0) return;
+        NavbarStyle style = styleSource.get();
+        if (style.version != appliedStyleVersion) {
+            appliedStyleVersion = style.version;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                float elevation = 6f * density * style.shadow;
+                bar.setElevation(elevation);
+                lens.setElevation(elevation + 0.1f);
+                bar.invalidateOutline();
+            }
+        }
+        int height = bar.getHeight();
+        ViewGroup.LayoutParams lensLp = lens.getLayoutParams();
+        if (height > 0 && lensLp.height != height + lens.extraTop) {
+            appliedHeight = height;
+            lensLp.height = height + lens.extraTop;
+            lens.setLayoutParams(lensLp);
+            relaidOut = true;
+        }
+        glass.setPillInsets(bar.getPaddingLeft(), bar.getPaddingRight(), bar.getPaddingBottom());
+        bar.invalidateOutline();
     }
 
     private void enforceGeometry() {
