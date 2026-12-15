@@ -286,6 +286,8 @@ final class LiquidGlassLens extends View {
 
     /** Set when this view accepted a touch-down, read by {@link TouchRouter}. */
     boolean claimedDown;
+    /** Asked when a gesture that started on the pill turns into a swipe down: true if the bar was hidden. */
+    java.util.function.BooleanSupplier swipeDownHandler;
     private boolean tracking;
     private boolean dragging;
     private View lastSelected;

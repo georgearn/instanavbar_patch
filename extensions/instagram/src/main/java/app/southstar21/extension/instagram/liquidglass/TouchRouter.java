@@ -32,6 +32,9 @@ final class TouchRouter implements InvocationHandler {
     private boolean tracking;
     private boolean dragging;
     private float downX;
+    private float downRawY;
+    /** The rest of a gesture whose start was cancelled for Instagram, until it ends. */
+    private boolean swallowing;
     // Vertical travel of a gesture on the content, for minimizing the bar on scroll.
     private float lastRawX, lastRawY, scrollDx, scrollDy;
 
@@ -77,6 +80,8 @@ final class TouchRouter implements InvocationHandler {
         if (action == MotionEvent.ACTION_DOWN) {
             tracking = false;
             dragging = false;
+            swallowing = false;
+            downRawY = event.getRawY();
             lens.claimedDown = false;
             lastRawX = event.getRawX();
             lastRawY = event.getRawY();
@@ -90,6 +95,10 @@ final class TouchRouter implements InvocationHandler {
             }
             return handled;
         }
+        if (swallowing) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) swallowing = false;
+            return true;
+        }
         if (!tracking) {
             if (action == MotionEvent.ACTION_MOVE) trackContentScroll(event);
             return original.dispatch(event);
@@ -98,6 +107,20 @@ final class TouchRouter implements InvocationHandler {
         float x = localX(event);
         switch (action) {
             case MotionEvent.ACTION_MOVE:
+                float down = event.getRawY() - downRawY;
+                if (!dragging && lens.swipeDownHandler != null
+                        && down > 28 * lens.getResources().getDisplayMetrics().density
+                        && down > Math.abs(x - downX) * 1.5f && lens.swipeDownHandler.getAsBoolean()) {
+                    // A swipe down on the pill hides the bar: Instagram sees the press cancelled.
+                    tracking = false;
+                    swallowing = true;
+                    MotionEvent cancel = MotionEvent.obtain(event);
+                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                    original.dispatch(cancel);
+                    cancel.recycle();
+                    lens.release();
+                    return true;
+                }
                 if (!dragging && lens.shouldStartDrag(downX, x)) {
                     dragging = true;
                     // From here on the gesture is ours: Instagram must not see a tap or a swipe.

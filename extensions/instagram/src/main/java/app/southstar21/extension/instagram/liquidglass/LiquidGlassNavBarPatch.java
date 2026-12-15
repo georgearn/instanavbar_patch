@@ -69,6 +69,11 @@ public final class LiquidGlassNavBarPatch {
     static final BooleanSetting SHRINK_ON_SCROLL = new BooleanSetting("liquid_glass_shrink_on_scroll",
             "Shrink while scrolling", "Scrolling down shrinks the bar, scrolling up restores it.", false, true)
             .help("Scrolling down a feed shrinks the bar out of the way, scrolling back up brings it back.");
+    static final BooleanSetting SWIPE_HIDE = new BooleanSetting("liquid_glass_swipe_hide",
+            "Swipe down to hide", "Swiping down on the bar hides it; a small handle brings it back.", false, true)
+            .help("The bar covers the bottom of videos, including the seek bar. Swipe down on the bar to "
+                    + "slide it out of the way and tap the little handle at the bottom of the screen to bring "
+                    + "it back. It also comes back by itself when you open another tab.");
     static final BooleanSetting CREATE_CIRCLE = new BooleanSetting("liquid_glass_create_circle",
             "Circle behind +", "Puts the + tab on a soft see-through circle.", false, true)
             .help("The + tab to make a new post gets a faint round backdrop, so it reads as a button "
@@ -174,7 +179,7 @@ public final class LiquidGlassNavBarPatch {
             LiquidGlassNavBarPatch::isIncluded,
             new SettingsGroup("Behavior", EXTEND_CONTENT, SOLID_REELS.shownWhen(EXTEND_CONTENT), SHRINK_ON_SCROLL,
                     NavbarStyle.SHRUNK_SIZE.shownWhen(SHRINK_ON_SCROLL), SWITCH_AFTER_GLIDE, HAPTICS,
-                    CREATE_CIRCLE, BLUR_VIDEOS))
+                    SWIPE_HIDE, CREATE_CIRCLE, BLUR_VIDEOS))
             .header(NavbarPreview::styleCards)
             .unlisted(SOLID)
             .customize("Customize solid bar", "Color, shape and selection, with a live preview.",

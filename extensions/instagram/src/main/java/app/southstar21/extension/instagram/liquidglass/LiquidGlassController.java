@@ -63,6 +63,11 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private final int[] location = new int[2];
     /** How far the bar's container stops short of the screen bottom for the navigation bar. */
     private final int createTabId;
+    /** The little pill that brings the bar back after a swipe down hid it. */
+    private View handle;
+    private boolean barHidden;
+    private boolean hiddenByUs;
+    private View hiddenOnTab;
     private int bottomInset;
     /** The bar's own bottom margin, and the one we gave it to follow the navigation bar gap. */
     private int baseBarMargin;
@@ -149,6 +154,17 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             bottomBlur.setSnapshots(snapshots);
             parent.addView(bottomBlur, parent.indexOfChild(bar),
                     new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, android.view.Gravity.BOTTOM));
+        }
+
+        if (!preview && parent instanceof FrameLayout) {
+            handle = new View(bar.getContext());
+            handle.setBackground(new HandleDrawable(density));
+            handle.setVisibility(View.GONE);
+            handle.setContentDescription("Show navigation bar");
+            handle.setOnClickListener(v -> showBar());
+            parent.addView(handle, new FrameLayout.LayoutParams(dp(72), dp(30),
+                    android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL));
+            lens.swipeDownHandler = this::hideBar;
         }
 
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
@@ -570,6 +586,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
 
         stripNativeTabHighlights();
         enforceCreateCircle();
+        enforceHidden();
         updateSystemBarInsets();
         enforceGeometry();
         enforceContentMargins();
@@ -724,6 +741,102 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         @Override
         public int getOpacity() {
             return android.graphics.PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    /** The little pill at the bottom of the screen that shows the bar again. */
+    private static final class HandleDrawable extends Drawable {
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float density;
+
+        HandleDrawable(float density) {
+            this.density = density;
+            fill.setColor(0xE6FFFFFF);
+            edge.setColor(0x40000000);
+            edge.setStyle(Paint.Style.STROKE);
+            edge.setStrokeWidth(Math.max(1f, density * 0.75f));
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            float w = 44f * density;
+            float h = 5f * density;
+            float cx = b.exactCenterX();
+            float cy = b.exactCenterY();
+            android.graphics.RectF pill = new android.graphics.RectF(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f);
+            canvas.drawRoundRect(pill, h / 2f, h / 2f, fill);
+            canvas.drawRoundRect(pill, h / 2f, h / 2f, edge);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter colorFilter) {
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    private View selectedChild() {
+        for (int i = 0; i < bar.getChildCount(); i++) {
+            View child = bar.getChildAt(i);
+            if (child.getVisibility() != View.GONE && (child.isSelected() || child.isActivated())) return child;
+        }
+        return null;
+    }
+
+    /** A swipe down on the bar: slides it away so what's under it can be used. @return whether it was hidden */
+    private boolean hideBar() {
+        if (preview || handle == null || !LiquidGlassNavBarPatch.SWIPE_HIDE.get() || !isBarShown()) return false;
+        barHidden = true;
+        hiddenOnTab = selectedChild();
+        enforceHidden();
+        return true;
+    }
+
+    private void showBar() {
+        barHidden = false;
+        if (hiddenByUs && bar.getVisibility() == View.INVISIBLE) bar.setVisibility(View.VISIBLE);
+        hiddenByUs = false;
+        hiddenOnTab = null;
+        if (handle != null) handle.setVisibility(View.GONE);
+    }
+
+    /**
+     * While the bar is hidden by a swipe it's invisible (so touches reach the video's own controls
+     * under it, and the glass, blur and content margins all follow its visibility). It comes back
+     * when its handle is tapped, when another tab gets selected, or when Instagram hides it itself.
+     */
+    private void enforceHidden() {
+        if (handle == null) return;
+        if (barHidden) {
+            View selected = selectedChild();
+            if (!LiquidGlassNavBarPatch.SWIPE_HIDE.get() || bar.getVisibility() == View.GONE
+                    || (selected != null && hiddenOnTab != null && selected != hiddenOnTab)) {
+                showBar();
+            } else if (bar.getVisibility() == View.VISIBLE) {
+                bar.setVisibility(View.INVISIBLE);
+                hiddenByUs = true;
+            }
+        }
+        int want = barHidden ? View.VISIBLE : View.GONE;
+        if (handle.getVisibility() != want) handle.setVisibility(want);
+        if (barHidden) {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) handle.getLayoutParams();
+            int margin = dp(4) - bottomInset;
+            if (lp.bottomMargin != margin) {
+                lp.bottomMargin = margin;
+                handle.setLayoutParams(lp);
+            }
+            ViewGroup parent = (ViewGroup) handle.getParent();
+            if (parent != null && parent.indexOfChild(handle) != parent.getChildCount() - 1) handle.bringToFront();
         }
     }
 
