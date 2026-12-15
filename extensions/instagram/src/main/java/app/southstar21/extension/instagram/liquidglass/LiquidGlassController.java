@@ -586,6 +586,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         }
         enforceGeometry();
         if (!nativeFloating) enforceContentMargins();
+        enforceScrollerPadding();
         enforceEdgeBlurs(live);
         enforceFloating();
     }
@@ -1149,7 +1150,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
                 relaidOut = true;
             }
             clipWhileBarHidden(child);
-            if (child instanceof ViewGroup) padScroller((ViewGroup) child);
         }
     }
 
@@ -1157,19 +1157,30 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private long scrollerPadAt;
 
     /**
-     * Content that runs behind the bar needs the bar's height as bottom padding on its list, or the
-     * last rows can never be scrolled out from under it (the Notifications list ended behind the
-     * bar). Throttled: it walks the view tree.
+     * A list that runs behind the bar needs that much bottom padding, or its last rows can never
+     * be scrolled out from under it (the Notifications list ended behind the bar). Measured from
+     * where the list really ends, so a page Instagram already padded gets nothing extra.
+     * Throttled: it walks the view tree.
      */
-    private void padScroller(ViewGroup page) {
+    private void enforceScrollerPadding() {
         long now = android.os.SystemClock.uptimeMillis();
         if (now - scrollerPadAt < 250) return;
         scrollerPadAt = now;
-        int extra = isBarShown() && contentBehindBar() ? appliedHeight : 0;
-        padFirstScroller(page, page, extra, 0);
+        ViewGroup parent = (ViewGroup) bar.getParent();
+        int barTop = Integer.MAX_VALUE;
+        if (isBarShown()) {
+            parent.getLocationInWindow(location);
+            barTop = location[1] + bar.getTop() + Math.round(glass.getPill().top);
+        }
+        int barIndex = parent.indexOfChild(bar);
+        for (int i = 0; i < barIndex; i++) {
+            View child = parent.getChildAt(i);
+            if (child == shadow || child instanceof EdgeBlurView || !(child instanceof ViewGroup)) continue;
+            padFirstScroller(child, barTop, 0);
+        }
     }
 
-    private boolean padFirstScroller(View v, ViewGroup page, int extra, int depth) {
+    private boolean padFirstScroller(View v, int barTop, int depth) {
         if (v.getVisibility() != View.VISIBLE || depth > 10) return false;
         boolean scroller = v instanceof android.widget.ScrollView || v instanceof android.widget.AbsListView;
         for (Class<?> c = v.getClass(); !scroller && c != null; c = c.getSuperclass()) {
@@ -1180,12 +1191,10 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             int[] state = paddedScrollers.get(v);
             int current = v.getPaddingBottom();
             int base = state != null && current == state[1] ? state[0] : current;
-            // Only a list that runs down to the page's bottom edge.
             int[] a = new int[2];
             v.getLocationInWindow(a);
-            page.getLocationInWindow(location);
-            boolean reachesBottom = a[1] + v.getHeight() >= location[1] + page.getHeight() - dp(4);
-            int want = reachesBottom ? base + extra : base;
+            int extra = Math.max(0, a[1] + v.getHeight() - barTop);
+            int want = base + extra;
             if (want != current || state == null) {
                 if (want != current) v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), want);
                 if (extra > 0 && v instanceof ViewGroup) ((ViewGroup) v).setClipToPadding(false);
@@ -1196,7 +1205,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) {
-                if (padFirstScroller(g.getChildAt(i), page, extra, depth + 1)) return true;
+                if (padFirstScroller(g.getChildAt(i), barTop, depth + 1)) return true;
             }
         }
         return false;
