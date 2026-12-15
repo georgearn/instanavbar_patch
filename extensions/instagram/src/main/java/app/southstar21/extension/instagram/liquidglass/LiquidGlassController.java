@@ -697,21 +697,18 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     /** A faint round backdrop behind the + tab, so it reads as a button. */
     private static final class CircleBehind extends Drawable {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float density;
         private boolean dark;
 
         CircleBehind(float density, boolean dark) {
             this.density = density;
-            rim.setStyle(Paint.Style.STROKE);
-            rim.setStrokeWidth(Math.max(1f, density * 0.75f));
             setDark(dark);
         }
 
         void setDark(boolean dark) {
             this.dark = dark;
-            fill.setColor(dark ? 0x2EFFFFFF : 0x1A000000);
-            rim.setColor(dark ? 0x40FFFFFF : 0x26000000);
+            // Barely lighter than the bar, like the + on iPadOS: no rim.
+            fill.setColor(dark ? 0x1AFFFFFF : 0x12000000);
             invalidateSelf();
         }
 
@@ -727,7 +724,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             float cx = b.exactCenterX();
             float cy = b.exactCenterY();
             canvas.drawCircle(cx, cy, diameter / 2f, fill);
-            canvas.drawCircle(cx, cy, diameter / 2f - rim.getStrokeWidth() / 2f, rim);
         }
 
         @Override
@@ -744,7 +740,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         }
     }
 
-    /** A half disc sticking out of the screen's left edge, with an up arrow, that shows the bar again. */
+    /** A half disc sticking out of the screen's left edge, with a right arrow, that shows the bar again. */
     private static final class HandleDrawable extends Drawable {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -775,9 +771,9 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             float ax = b.left + radius * 0.46f;
             float s = 4.5f * density;
             android.graphics.Path chevron = new android.graphics.Path();
-            chevron.moveTo(ax - s, cy + s * 0.5f);
-            chevron.lineTo(ax, cy - s * 0.5f);
-            chevron.lineTo(ax + s, cy + s * 0.5f);
+            chevron.moveTo(ax - s * 0.5f, cy - s);
+            chevron.lineTo(ax + s * 0.5f, cy);
+            chevron.lineTo(ax - s * 0.5f, cy + s);
             canvas.drawPath(chevron, arrow);
         }
 
