@@ -1087,7 +1087,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
 
     /** Reels runs behind the bar, with a strip per reel (see ReelsBlur). */
     private boolean reelsBlurShown() {
-        // Instagram's own bar stops the video above it, on black: no strip to draw.
         return reelsBlur != null && glassReels && isReelsSelected();
     }
 
