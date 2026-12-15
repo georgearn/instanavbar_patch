@@ -1,3 +1,9 @@
+## [1.6.8](https://github.com/georgearn/instanavbar_patch/compare/v1.6.7...v1.6.8) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** skip the list padding when Content behind bar is off ([49bbf9b](https://github.com/georgearn/instanavbar_patch/commit/49bbf9bf51ae239167c0cba4f9610ee71cd1679c))
+
 ## [1.6.7](https://github.com/georgearn/instanavbar_patch/compare/v1.6.6...v1.6.7) (2026-12-15)
 
 ### 🐛 Bug Fixes
