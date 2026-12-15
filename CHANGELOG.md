@@ -1,3 +1,9 @@
+## [1.5.2](https://github.com/georgearn/instanavbar_patch/compare/v1.5.1...v1.5.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** wrap the glass pill around the native bar's tabs so icons sit centered ([eb52ff2](https://github.com/georgearn/instanavbar_patch/commit/eb52ff2f925c28a6c90d76d73d632a641dc3c409))
+
 ## [1.5.1](https://github.com/georgearn/instanavbar_patch/compare/v1.5.0...v1.5.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
