@@ -1,3 +1,9 @@
+## [1.6.5](https://github.com/georgearn/instanavbar_patch/compare/v1.6.4...v1.6.5) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** keep the native bar at the same place when a page's container ends above the gesture bar ([9ff3bae](https://github.com/georgearn/instanavbar_patch/commit/9ff3bae6dff0330a6b0976e488bf61d5e153f1c7))
+
 ## [1.6.4](https://github.com/georgearn/instanavbar_patch/compare/v1.6.3...v1.6.4) (2026-12-15)
 
 ### 🐛 Bug Fixes
