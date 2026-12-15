@@ -1166,55 +1166,53 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         long now = android.os.SystemClock.uptimeMillis();
         if (now - scrollerPadAt < 250) return;
         scrollerPadAt = now;
+        // A bar that's gone leaves the paddings as they are: taking them away would jump the list.
+        if (!isBarShown() || preview) return;
         ViewGroup parent = (ViewGroup) bar.getParent();
-        int barTop = Integer.MAX_VALUE;
-        if (isBarShown()) {
-            parent.getLocationInWindow(location);
-            barTop = location[1] + bar.getTop() + Math.round(glass.getPill().top);
-        }
-        int barIndex = parent.indexOfChild(bar);
-        for (int i = 0; i < barIndex; i++) {
-            View child = parent.getChildAt(i);
-            if (child == shadow || child instanceof EdgeBlurView || !(child instanceof ViewGroup)) continue;
-            padFirstScroller(child, barTop, 0);
-        }
+        parent.getLocationInWindow(location);
+        int barTop = location[1] + bar.getTop() + Math.round(glass.getPill().top);
+        // The page may sit in another container than the bar's (a screen pushed over the tabs):
+        // search from the window's root.
+        padScrollers(bar.getRootView(), barTop, 0);
     }
 
-    private boolean padFirstScroller(View v, int barTop, int depth) {
-        if (v.getVisibility() != View.VISIBLE || depth > 10) return false;
+    /** Pads every tall vertical list that runs under the bar. */
+    private void padScrollers(View v, int barTop, int depth) {
+        if (v == bar || v instanceof EdgeBlurView || v == lens || v.getVisibility() != View.VISIBLE
+                || depth > 40) return;
         boolean scroller = v instanceof android.widget.ScrollView || v instanceof android.widget.AbsListView;
         for (Class<?> c = v.getClass(); !scroller && c != null; c = c.getSuperclass()) {
             String n = c.getName();
             scroller = n.endsWith("RecyclerView") || n.endsWith("NestedScrollView");
         }
         // Instagram's build obfuscates classes, so the names above can miss: whatever scrolls
-        // vertically and is tall enough to be the page's list counts too.
+        // vertically and is tall enough to be a page's list counts too.
         if (!scroller && v instanceof ViewGroup && v.getHeight() > dp(200)
                 && (v.canScrollVertically(1) || v.canScrollVertically(-1))) {
             scroller = true;
         }
-        if (scroller && v.getHeight() > 0) {
-            int[] state = paddedScrollers.get(v);
-            int current = v.getPaddingBottom();
-            int base = state != null && current == state[1] ? state[0] : current;
+        if (scroller && v.getHeight() > dp(200)) {
             int[] a = new int[2];
             v.getLocationInWindow(a);
-            int extra = Math.max(0, a[1] + v.getHeight() - barTop);
-            int want = base + extra;
-            if (want != current || state == null) {
-                if (want != current) v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), want);
-                if (extra > 0 && v instanceof ViewGroup) ((ViewGroup) v).setClipToPadding(false);
+            int bottom = a[1] + v.getHeight();
+            android.graphics.Rect visible = new android.graphics.Rect();
+            if (bottom > barTop && v.getGlobalVisibleRect(visible) && visible.width() > v.getWidth() / 2) {
+                int[] state = paddedScrollers.get(v);
+                int current = v.getPaddingBottom();
+                int base = state != null && current == state[1] ? state[0] : current;
+                int want = base + (bottom - barTop);
+                if (want != current) {
+                    v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), want);
+                    ((ViewGroup) v).setClipToPadding(false);
+                }
                 paddedScrollers.put(v, new int[]{base, want});
+                return;
             }
-            return true;
         }
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) {
-                if (padFirstScroller(g.getChildAt(i), barTop, depth + 1)) return true;
-            }
+            for (int i = 0; i < g.getChildCount(); i++) padScrollers(g.getChildAt(i), barTop, depth + 1);
         }
-        return false;
     }
 
     /**
