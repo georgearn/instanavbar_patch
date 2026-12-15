@@ -1,3 +1,9 @@
+## [1.6.2](https://github.com/georgearn/instanavbar_patch/compare/v1.6.1...v1.6.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** find the page list by scrolling ability, not class name ([d3c7d2d](https://github.com/georgearn/instanavbar_patch/commit/d3c7d2d54f5ab979520f85cf261cfb553d3110b5))
+
 ## [1.6.1](https://github.com/georgearn/instanavbar_patch/compare/v1.6.0...v1.6.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
