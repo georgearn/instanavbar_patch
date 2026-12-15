@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/georgearn/instanavbar_patch/compare/v1.0.9...v1.1.0) (2026-12-15)
+
+### ✨ New Features
+
+* **Instagram:** Keep the bar in place on pages that stop above the gesture bar, and add a circle behind + ([d34ee67](https://github.com/georgearn/instanavbar_patch/commit/d34ee67bee75e6255e0e73a1348d42929de341b3))
+
 ## [1.0.9](https://github.com/georgearn/instanavbar_patch/compare/v1.0.8...v1.0.9) (2026-12-14)
 
 ### 🐛 Bug Fixes
