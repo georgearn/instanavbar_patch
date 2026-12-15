@@ -584,8 +584,12 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         } else {
             updateSystemBarInsets();
         }
-        enforceGeometry();
-        if (!nativeFloating) enforceContentMargins();
+        if (nativeFloating) {
+            enforceNativeGeometry();
+        } else {
+            enforceGeometry();
+            enforceContentMargins();
+        }
         enforceScrollerPadding();
         enforceEdgeBlurs(live);
         enforceFloating();
@@ -925,6 +929,47 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private static float luminance(int color) {
         return (0.2126f * Color.red(color) + 0.7152f * Color.green(color)
                 + 0.0722f * Color.blue(color)) / 255f;
+    }
+
+    /**
+     * Instagram's floating bar sizes itself and its pages are padded for exactly that size: any
+     * change to the bar's height, margins or padding left the last rows of a list behind it. So
+     * nothing is resized; the glass pill wraps the tabs, and the lens and blur follow the bar.
+     */
+    private void enforceNativeGeometry() {
+        int width = bar.getWidth();
+        int height = bar.getHeight();
+        if (width <= 0 || height <= 0) return;
+        NavbarStyle style = styleSource.get();
+        if (style.version != appliedStyleVersion) {
+            appliedStyleVersion = style.version;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                float elevation = 6f * density * style.shadow;
+                bar.setElevation(elevation);
+                lens.setElevation(elevation + 0.1f);
+                bar.invalidateOutline();
+            }
+        }
+        ViewGroup.LayoutParams lensLp = lens.getLayoutParams();
+        if (lensLp.height != height + lens.extraTop) {
+            appliedHeight = height;
+            lensLp.height = height + lens.extraTop;
+            lens.setLayoutParams(lensLp);
+            relaidOut = true;
+        }
+        int tabTop = Integer.MAX_VALUE, tabBottom = 0;
+        for (int i = 0; i < bar.getChildCount(); i++) {
+            View child = bar.getChildAt(i);
+            if (child.getVisibility() == View.GONE || child.getHeight() <= 0) continue;
+            tabTop = Math.min(tabTop, child.getTop());
+            tabBottom = Math.max(tabBottom, child.getBottom());
+        }
+        if (tabBottom > tabTop) {
+            glass.setPillInsets(bar.getPaddingLeft(), tabTop, bar.getPaddingRight(), height - tabBottom);
+        } else {
+            glass.setPillInsets(bar.getPaddingLeft(), bar.getPaddingRight(), bar.getPaddingBottom());
+        }
+        bar.invalidateOutline();
     }
 
     private void enforceGeometry() {
