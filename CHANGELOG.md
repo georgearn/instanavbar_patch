@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/georgearn/instanavbar_patch/compare/v1.5.0...v1.5.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** pad the page list by the bar height so the last rows can scroll clear of it ([d79fa25](https://github.com/georgearn/instanavbar_patch/commit/d79fa25a50513bf09202312f45f77a897b186f33))
+
 ## [1.5.0](https://github.com/georgearn/instanavbar_patch/compare/v1.4.0...v1.5.0) (2026-12-15)
 
 ### 🐛 Bug Fixes
