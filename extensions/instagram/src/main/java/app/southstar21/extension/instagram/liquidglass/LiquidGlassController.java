@@ -1199,7 +1199,57 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
                 relaidOut = true;
             }
             clipWhileBarHidden(child);
+            if (child instanceof ViewGroup) padScroller((ViewGroup) child);
         }
+    }
+
+    private final java.util.WeakHashMap<View, int[]> paddedScrollers = new java.util.WeakHashMap<>();
+    private long scrollerPadAt;
+
+    /**
+     * Content that runs behind the bar needs the bar's height as bottom padding on its list, or the
+     * last rows can never be scrolled out from under it (the Notifications list ended behind the
+     * bar). Throttled: it walks the view tree.
+     */
+    private void padScroller(ViewGroup page) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - scrollerPadAt < 250) return;
+        scrollerPadAt = now;
+        int extra = isBarShown() && contentBehindBar() ? appliedHeight : 0;
+        padFirstScroller(page, page, extra, 0);
+    }
+
+    private boolean padFirstScroller(View v, ViewGroup page, int extra, int depth) {
+        if (v.getVisibility() != View.VISIBLE || depth > 10) return false;
+        boolean scroller = v instanceof android.widget.ScrollView || v instanceof android.widget.AbsListView;
+        for (Class<?> c = v.getClass(); !scroller && c != null; c = c.getSuperclass()) {
+            String n = c.getName();
+            scroller = n.endsWith("RecyclerView") || n.endsWith("NestedScrollView");
+        }
+        if (scroller && v.getHeight() > 0) {
+            int[] state = paddedScrollers.get(v);
+            int current = v.getPaddingBottom();
+            int base = state != null && current == state[1] ? state[0] : current;
+            // Only a list that runs down to the page's bottom edge.
+            int[] a = new int[2];
+            v.getLocationInWindow(a);
+            page.getLocationInWindow(location);
+            boolean reachesBottom = a[1] + v.getHeight() >= location[1] + page.getHeight() - dp(4);
+            int want = reachesBottom ? base + extra : base;
+            if (want != current || state == null) {
+                if (want != current) v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), want);
+                if (extra > 0 && v instanceof ViewGroup) ((ViewGroup) v).setClipToPadding(false);
+                paddedScrollers.put(v, new int[]{base, want});
+            }
+            return true;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                if (padFirstScroller(g.getChildAt(i), page, extra, depth + 1)) return true;
+            }
+        }
+        return false;
     }
 
     /**
