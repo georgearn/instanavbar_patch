@@ -1,3 +1,9 @@
+## [1.6.4](https://github.com/georgearn/instanavbar_patch/compare/v1.6.3...v1.6.4) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** leave the native bar's size and padding alone so page lists end above it ([6931972](https://github.com/georgearn/instanavbar_patch/commit/69319725c59c539a8b89f740ef66205e82722299))
+
 ## [1.6.3](https://github.com/georgearn/instanavbar_patch/compare/v1.6.2...v1.6.3) (2026-12-15)
 
 ### 🐛 Bug Fixes
