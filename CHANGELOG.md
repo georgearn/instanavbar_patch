@@ -1,3 +1,9 @@
+## [1.5.3](https://github.com/georgearn/instanavbar_patch/compare/v1.5.2...v1.5.3) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** keep the chosen bar size and style on Instagram's native floating bar ([498f9c9](https://github.com/georgearn/instanavbar_patch/commit/498f9c95e048cee1cb404aab014c18572fea3c91))
+
 ## [1.5.2](https://github.com/georgearn/instanavbar_patch/compare/v1.5.1...v1.5.2) (2026-12-15)
 
 ### 🐛 Bug Fixes
