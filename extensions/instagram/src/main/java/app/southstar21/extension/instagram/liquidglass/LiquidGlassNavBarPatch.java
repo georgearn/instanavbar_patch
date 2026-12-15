@@ -70,9 +70,9 @@ public final class LiquidGlassNavBarPatch {
             "Shrink while scrolling", "Scrolling down shrinks the bar, scrolling up restores it.", false, true)
             .help("Scrolling down a feed shrinks the bar out of the way, scrolling back up brings it back.");
     static final BooleanSetting SWIPE_HIDE = new BooleanSetting("liquid_glass_swipe_hide",
-            "Swipe down to hide", "Swiping down on the bar hides it; a small handle brings it back.", false, true)
+            "Swipe down to hide", "Swiping down on the bar hides it; a half-round tab on the left edge brings it back.", false, true)
             .help("The bar covers the bottom of videos, including the seek bar. Swipe down on the bar to "
-                    + "slide it out of the way and tap the little handle at the bottom of the screen to bring "
+                    + "slide it out of the way and tap the half-round tab on the left edge to bring "
                     + "it back. It also comes back by itself when you open another tab.");
     static final BooleanSetting CREATE_CIRCLE = new BooleanSetting("liquid_glass_create_circle",
             "Circle behind +", "Puts the + tab on a soft see-through circle.", false, true)

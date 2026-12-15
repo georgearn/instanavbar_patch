@@ -162,8 +162,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             handle.setVisibility(View.GONE);
             handle.setContentDescription("Show navigation bar");
             handle.setOnClickListener(v -> showBar());
-            parent.addView(handle, new FrameLayout.LayoutParams(dp(72), dp(30),
-                    android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL));
+            parent.addView(handle, new FrameLayout.LayoutParams(dp(32), dp(64),
+                    android.view.Gravity.BOTTOM | android.view.Gravity.LEFT));
             lens.swipeDownHandler = this::hideBar;
         }
 
@@ -744,30 +744,41 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         }
     }
 
-    /** The little pill at the bottom of the screen that shows the bar again. */
+    /** A half disc sticking out of the screen's left edge, with an up arrow, that shows the bar again. */
     private static final class HandleDrawable extends Drawable {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint arrow = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float density;
 
         HandleDrawable(float density) {
             this.density = density;
-            fill.setColor(0xE6FFFFFF);
-            edge.setColor(0x40000000);
+            fill.setColor(0xB3000000);
+            edge.setColor(0x4DFFFFFF);
             edge.setStyle(Paint.Style.STROKE);
             edge.setStrokeWidth(Math.max(1f, density * 0.75f));
+            arrow.setColor(0xFFFFFFFF);
+            arrow.setStyle(Paint.Style.STROKE);
+            arrow.setStrokeWidth(2f * density);
+            arrow.setStrokeCap(Paint.Cap.ROUND);
+            arrow.setStrokeJoin(Paint.Join.ROUND);
         }
 
         @Override
         public void draw(Canvas canvas) {
             android.graphics.Rect b = getBounds();
-            float w = 44f * density;
-            float h = 5f * density;
-            float cx = b.exactCenterX();
             float cy = b.exactCenterY();
-            android.graphics.RectF pill = new android.graphics.RectF(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f);
-            canvas.drawRoundRect(pill, h / 2f, h / 2f, fill);
-            canvas.drawRoundRect(pill, h / 2f, h / 2f, edge);
+            // The disc's center is on the left edge: the right half shows.
+            float radius = Math.min(b.width() * 0.94f, b.height() / 2f) - edge.getStrokeWidth();
+            canvas.drawCircle(b.left, cy, radius, fill);
+            canvas.drawCircle(b.left, cy, radius, edge);
+            float ax = b.left + radius * 0.46f;
+            float s = 4.5f * density;
+            android.graphics.Path chevron = new android.graphics.Path();
+            chevron.moveTo(ax - s, cy + s * 0.5f);
+            chevron.lineTo(ax, cy - s * 0.5f);
+            chevron.lineTo(ax + s, cy + s * 0.5f);
+            canvas.drawPath(chevron, arrow);
         }
 
         @Override
@@ -830,7 +841,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         if (handle.getVisibility() != want) handle.setVisibility(want);
         if (barHidden) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) handle.getLayoutParams();
-            int margin = dp(4) - bottomInset;
+            int margin = dp(8) - bottomInset;
             if (lp.bottomMargin != margin) {
                 lp.bottomMargin = margin;
                 handle.setLayoutParams(lp);
