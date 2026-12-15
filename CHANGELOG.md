@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/georgearn/instanavbar_patch/compare/v1.5.3...v1.6.0) (2026-12-15)
+
+### ✨ New Features
+
+* **Instagram:** remove the Solid bar style, liquid glass only ([1e32ea0](https://github.com/georgearn/instanavbar_patch/commit/1e32ea046f1610d92aecf3658f4b60bfc0102c38))
+
 ## [1.5.3](https://github.com/georgearn/instanavbar_patch/compare/v1.5.2...v1.5.3) (2026-12-15)
 
 ### 🐛 Bug Fixes
