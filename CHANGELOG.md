@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/georgearn/instanavbar_patch/compare/v1.2.0...v1.3.0) (2026-12-15)
+
+### ✨ New Features
+
+* **Instagram:** Put the bar's restore handle on the left edge as a half disc ([3518562](https://github.com/georgearn/instanavbar_patch/commit/3518562bdca1f0d73343d0abfa14564a7cd6a1c7))
+
 ## [1.2.0](https://github.com/georgearn/instanavbar_patch/compare/v1.1.0...v1.2.0) (2026-12-15)
 
 ### ✨ New Features
