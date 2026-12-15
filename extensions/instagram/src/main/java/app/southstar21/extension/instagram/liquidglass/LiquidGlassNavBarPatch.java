@@ -124,8 +124,7 @@ public final class LiquidGlassNavBarPatch {
                     + "Opacity on the bar's page.");
     /** The bar's style, picked with the two cards on its page: a solid pill, or liquid glass. */
     static final BooleanSetting SOLID = new BooleanSetting("liquid_glass_solid",
-            "Solid", "A plain floating bar: by far the lightest, recommended for older phones.", false,
-            LiquidGlassNavBarPatch::solidByDefault);
+            "Solid", "Retired: Instagram's own bar is the solid one.", false, false);
 
     /**
      * Solid is the default on fresh installs, the lightest bar on any phone. Installs that had the
@@ -175,20 +174,12 @@ public final class LiquidGlassNavBarPatch {
 
     public static final PatchSettings SETTINGS = new PatchSettings("liquid_glass",
             "Navigation bar",
-            "A floating tab bar: a solid pill, or iOS 26 style liquid glass.",
+            "A floating tab bar with iOS 26 style liquid glass.",
             LiquidGlassNavBarPatch::isIncluded,
-            new SettingsGroup("Behavior", EXTEND_CONTENT, SOLID_REELS.shownWhen(EXTEND_CONTENT), SHRINK_ON_SCROLL,
+            new SettingsGroup("Behavior", EXTEND_CONTENT, SHRINK_ON_SCROLL,
                     NavbarStyle.SHRUNK_SIZE.shownWhen(SHRINK_ON_SCROLL), SWITCH_AFTER_GLIDE, HAPTICS,
                     SWIPE_HIDE, CREATE_CIRCLE, BLUR_VIDEOS))
-            .header(NavbarPreview::styleCards)
             .unlisted(SOLID)
-            .customize("Customize solid bar", "Color, shape and selection, with a live preview.",
-                    NavbarPreview::solidCustomizer,
-                    new SettingsGroup("Bar", NavbarStyle.TINT, NavbarStyle.RIM, NavbarStyle.SHADOW),
-                    new SettingsGroup("Shape", NavbarStyle.HEIGHT, NavbarStyle.SIDE_MARGIN,
-                            NavbarStyle.BOTTOM_GAP, NavbarStyle.ROUNDNESS, NavbarStyle.TAB_INSET),
-                    new SettingsGroup("Selection", NavbarStyle.SELECTION_SHADE, NavbarStyle.SELECTION_WIDTH,
-                            NavbarStyle.SELECTION_INSET))
             // The liquid glass is tuned in the garage, opened from its card in the header.
             .studio("Glass garage",
                     (activity, focus, onClose, from) -> GlassGarage.open(activity, null, onClose, focus),
@@ -205,16 +196,12 @@ public final class LiquidGlassNavBarPatch {
                             NavbarStyle.SELECTION_SHADE, NavbarStyle.SELECTION_WIDTH,
                             NavbarStyle.SELECTION_INSET, GLASSY_PILL, GLASS_WHILE_DRAGGING, EDGE_COLORS,
                             NavbarStyle.DROP_SIZE.shownWhen(SOUTHSTAR21_STYLE)))
-            // The solid bar's page when it's chosen; the glass has the garage.
-            .chooseCustomize(() -> SOLID.get() ? 0 : -1)
             .demos(NavbarPreview::demo)
             .icon(Icons.Glyph.GLASS, 0xFF5E5CE6)
-            .about("Turns the bottom tab bar into a pill floating over the page, in one of two styles. Solid "
-                    + "is a plain bar in the material color, by far the lightest on the phone and the one to pick "
-                    + "on an older phone. Liquid Glass is the "
-                    + "iOS 26 look: what scrolls behind it is blurred and bent at the edges and the selected "
+            .about("Turns Instagram's floating tab bar into iOS 26 liquid glass: what scrolls behind it is blurred "
+                    + "and bent at the edges and the selected "
                     + "tab sits in a glass droplet you can drag along the bar (blur needs Android 12, "
-                    + "refraction Android 13). Either way the bar shrinks while you scroll down.",
+                    + "refraction Android 13). The bar shrinks while you scroll down.",
                     "It's a look. It brings the design of Instagram on iPhone to Android, and doesn't change "
                     + "how anything works.");
 
@@ -266,7 +253,7 @@ public final class LiquidGlassNavBarPatch {
      * Blur under Reels and Blur videos all on, on Android 12+ (what {@link ReelsBlur} needs).
      */
     public static boolean reelsBlurActive() {
-        return SETTINGS.isActive() && !SOLID.get() && effect(REELS_BLUR) && BLUR_VIDEOS.get()
+        return SETTINGS.isActive() && effect(REELS_BLUR) && BLUR_VIDEOS.get()
                 && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S;
     }
 
@@ -298,7 +285,7 @@ public final class LiquidGlassNavBarPatch {
     public static boolean useSurfaceView(boolean original) {
         try {
             // A solid bar can't see videos anyway: keep Instagram's lighter SurfaceView player.
-            if (original && SETTINGS.isActive() && BLUR_VIDEOS.get() && !SOLID.get()) return false;
+            if (original && SETTINGS.isActive() && BLUR_VIDEOS.get()) return false;
         } catch (Throwable t) {
             Log.e(TAG, "SurfaceView check failed", t);
         }

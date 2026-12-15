@@ -91,7 +91,7 @@ final class NavbarPreview extends FrameLayout {
         int mode = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         boolean dark = mode == Configuration.UI_MODE_NIGHT_YES;
         Chrome ui = new Chrome(activity, dark);
-        boolean solid = LiquidGlassNavBarPatch.SOLID.get();
+        boolean solid = false;
 
         LinearLayout column = new LinearLayout(activity);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -107,7 +107,7 @@ final class NavbarPreview extends FrameLayout {
             card.setContentDescription(names[i] + " style, " + (isSolid ? "lightest on older phones"
                     : "for newer, faster phones") + (chosen ? ", chosen" : ""));
             card.setOnClickListener(v -> {
-                if (LiquidGlassNavBarPatch.SOLID.get() == isSolid) return;
+                if (false == isSolid) return;
                 LiquidGlassNavBarPatch.SOLID.set(isSolid);
                 refresh.run();
             });
@@ -1070,7 +1070,7 @@ final class NavbarPreview extends FrameLayout {
             fixed.put(LiquidGlassNavBarPatch.HAPTICS.key, 0);
             // The bar in the style chosen, unless the setting only exists on the glass.
             fixed.put(LiquidGlassNavBarPatch.SOLID.key,
-                    !LIQUID_ONLY.contains(setting) && LiquidGlassNavBarPatch.SOLID.get() ? 1 : 0);
+                    !LIQUID_ONLY.contains(setting) && false ? 1 : 0);
             tilt = setting == LiquidGlassNavBarPatch.TILT_LIGHT;
             video = setting == LiquidGlassNavBarPatch.BLUR_VIDEOS;
             extend = setting == LiquidGlassNavBarPatch.EXTEND_CONTENT;
