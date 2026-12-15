@@ -78,57 +78,15 @@ final class NavbarPreview extends FrameLayout {
 
     // region Factories
 
-    /** The solid bar's customize page preview, with its toolbar. (The glass has the garage.) */
-    static View solidCustomizer(Activity activity, Runnable refresh) {
-        return customizer(activity);
-    }
-
-    /**
-     * The navigation bar page's choice of style: two big cards, each a small bar in its style,
-     * the chosen one ringed. Tapping the other switches to it.
-     */
-    static View styleCards(Activity activity, Runnable refresh) {
+    /** The navigation bar page's header: the way into the glass garage, under a short note. */
+    static View garageHeader(Activity activity, Runnable refresh) {
         int mode = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         boolean dark = mode == Configuration.UI_MODE_NIGHT_YES;
         Chrome ui = new Chrome(activity, dark);
-        boolean solid = false;
 
         LinearLayout column = new LinearLayout(activity);
         column.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout row = new LinearLayout(activity);
-        String[] names = {"Solid", "Liquid Glass"};
-        for (int i = 0; i < names.length; i++) {
-            boolean isSolid = i == 0;
-            Map<String, Integer> look = new HashMap<>();
-            look.put(LiquidGlassNavBarPatch.SOLID.key, isSolid ? 1 : 0);
-            boolean chosen = isSolid == solid;
-            PresetCard card = new PresetCard(activity, names[i], NavbarStyle.withOverrides(look), dark, chosen);
-            // Solid draws a fraction of what the glass does every frame.
-            card.setContentDescription(names[i] + " style, " + (isSolid ? "lightest on older phones"
-                    : "for newer, faster phones") + (chosen ? ", chosen" : ""));
-            card.setOnClickListener(v -> {
-                if (false == isSolid) return;
-                LiquidGlassNavBarPatch.SOLID.set(isSolid);
-                refresh.run();
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ui.dp(176), 1f);
-            if (i > 0) lp.leftMargin = ui.dp(10);
-            row.addView(card, lp);
-        }
-        column.addView(row);
-
-        TextView note = new TextView(activity);
-        note.setText(solid
-                ? "A plain bar floating over the page. Nothing behind it is blurred or bent, so it's by far the "
-                + "lightest on the phone. Recommended for older phones."
-                : "Glass like iOS 26: what's behind the bar is blurred and bent at its edges, redrawn every frame. "
-                + "It's the heaviest look; on an older phone, Solid runs much smoother.");
-        note.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        note.setTextColor(new app.southstar21.extension.instagram.settings.Fluid.Palette(dark).sub);
-        note.setLineSpacing(0, 1.15f);
-        note.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), 0);
-        column.addView(note);
-        if (!solid) column.addView(garageCard(activity, ui, refresh));
+        column.addView(garageCard(activity, ui, refresh));
         return column;
     }
 
@@ -146,7 +104,6 @@ final class NavbarPreview extends FrameLayout {
 
         // The bar as it is now, live: the feed scrolls under it and it hops between tabs.
         Map<String, Integer> now = NavbarStyle.storedValues();
-        now.put(LiquidGlassNavBarPatch.SOLID.key, 0);
         // It hops between tabs by itself: no buzz each time.
         now.put(LiquidGlassNavBarPatch.HAPTICS.key, 0);
         NavbarStyle look = NavbarStyle.withOverrides(now);
@@ -302,119 +259,11 @@ final class NavbarPreview extends FrameLayout {
         }
     }
 
-    private static View customizer(Activity activity) {
-        NavbarPreview preview = new NavbarPreview(activity, null, null);
-        Chrome ui = new Chrome(activity, preview.appDark);
-        Fluid.Palette pal = Fluid.Palette.of(activity);
-
-        LinearLayout column = new LinearLayout(activity);
-        column.setOrientation(LinearLayout.VERTICAL);
-        // The stage, with play and pause on its corner like a video's.
-        FrameLayout stage = new FrameLayout(activity);
-        stage.addView(preview, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
-        View pause = new View(activity) {
-            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            private final Path tri = new Path();
-
-            @Override
-            protected void onDraw(Canvas canvas) {
-                float c = getWidth() / 2f, d = ui.density;
-                paint.setColor(0x66000000);
-                canvas.drawCircle(c, c, c, paint);
-                paint.setColor(Color.WHITE);
-                if (paused) {
-                    tri.reset();
-                    tri.moveTo(c - 3.5f * d, c - 5.5f * d);
-                    tri.lineTo(c + 5.5f * d, c);
-                    tri.lineTo(c - 3.5f * d, c + 5.5f * d);
-                    tri.close();
-                    canvas.drawPath(tri, paint);
-                } else {
-                    canvas.drawRoundRect(c - 5f * d, c - 5.5f * d, c - 1.5f * d, c + 5.5f * d, d, d, paint);
-                    canvas.drawRoundRect(c + 1.5f * d, c - 5.5f * d, c + 5f * d, c + 5.5f * d, d, d, paint);
-                }
-            }
-        };
-        pause.setContentDescription(paused ? "Play" : "Pause");
-        pause.setOnClickListener(v -> {
-            paused = !paused;
-            v.setContentDescription(paused ? "Play" : "Pause");
-            v.invalidate();
-        });
-        Fluid.press(pause, 0.9f, 0.84f);
-        FrameLayout.LayoutParams pauseLp = new FrameLayout.LayoutParams(ui.dp(32), ui.dp(32), Gravity.TOP | Gravity.END);
-        pauseLp.setMargins(0, ui.dp(10), ui.dp(10), 0);
-        stage.addView(pause, pauseLp);
-        column.addView(stage, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(220)));
-
-        // Under the stage, as in the glass garage: its backdrop, its theme, and a pill to hold
-        // for the default look.
-        LinearLayout tools = new LinearLayout(activity);
-        tools.setGravity(Gravity.CENTER_VERTICAL);
-        tools.setPadding(0, ui.dp(10), 0, 0);
-        Fluid.Segmented backdrops = new Fluid.Segmented(activity, pal, BACKDROPS, backdrop, 42, 13);
-        backdrops.setListener(index -> backdrop = index);
-        tools.addView(backdrops, new LinearLayout.LayoutParams(0, ui.dp(42), 1f));
-
-        FrameLayout theme = new FrameLayout(activity);
-        theme.setBackground(ui.cardPill(pal));
-        ImageView themeIcon = new ImageView(activity);
-        themeIcon.setImageDrawable(new GlassGarage.HalfMoon(pal.icon));
-        themeIcon.setRotation(preview.isDark() ? 0f : 180f);
-        theme.addView(themeIcon, new FrameLayout.LayoutParams(ui.dp(20), ui.dp(20), Gravity.CENTER));
-        Runnable describe = () -> theme.setContentDescription("Preview in " + (preview.isDark() ? "dark" : "light")
-                + " mode. Switches to " + (preview.isDark() ? "light." : "dark."));
-        describe.run();
-        theme.setOnClickListener(v -> {
-            v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
-            previewDark = !preview.isDark();
-            preview.applyTheme();
-            themeIcon.animate().rotation(preview.isDark() ? 0f : 180f).setDuration(420)
-                    .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 1f, 0.35f, 1f)).start();
-            describe.run();
-        });
-        Fluid.press(theme, 0.9f, 0.84f);
-        LinearLayout.LayoutParams themeLp = new LinearLayout.LayoutParams(ui.dp(42), ui.dp(42));
-        themeLp.leftMargin = ui.dp(10);
-        tools.addView(theme, themeLp);
-
-        LinearLayout hold = new LinearLayout(activity);
-        hold.setGravity(Gravity.CENTER_VERTICAL);
-        hold.setBackground(ui.cardPill(pal));
-        hold.setPadding(ui.dp(14), 0, ui.dp(14), 0);
-        ImageView eye = new ImageView(activity);
-        eye.setImageDrawable(Fluid.icon(activity, Fluid.Icon.EYE, pal.text, 16));
-        hold.addView(eye, new LinearLayout.LayoutParams(ui.dp(16), ui.dp(16)));
-        TextView holdText = Fluid.text(activity, "Default", 13, pal.text, Fluid.BOLD);
-        holdText.setPadding(ui.dp(6), 0, 0, 0);
-        hold.addView(holdText);
-        hold.setContentDescription("Hold to see the default look");
-        hold.setOnTouchListener((v, event) -> {
-            int action = event.getActionMasked();
-            if (action == MotionEvent.ACTION_DOWN) {
-                preview.comparing = true;
-                v.animate().scaleX(0.92f).scaleY(0.88f).setDuration(120).start();
-            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                preview.comparing = false;
-                v.animate().scaleX(1f).scaleY(1f).setDuration(260)
-                        .setInterpolator(new android.view.animation.PathInterpolator(0.25f, 1f, 0.35f, 1f)).start();
-            }
-            return true;
-        });
-        LinearLayout.LayoutParams holdLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ui.dp(42));
-        holdLp.leftMargin = ui.dp(10);
-        tools.addView(hold, holdLp);
-        column.addView(tools);
-        return column;
-    }
-
     /** The looping demo of one setting, for its "?" button. */
     static View demo(Activity activity, Setting setting) {
         // No demo of their own: the explanation says it all.
         if (setting == LiquidGlassNavBarPatch.REELS_FULL_SCREEN
-                || setting == LiquidGlassNavBarPatch.WHITE_HEADER_TITLE
-                || setting == LiquidGlassNavBarPatch.SOLID_REELS) {
+                || setting == LiquidGlassNavBarPatch.WHITE_HEADER_TITLE) {
             return null;
         }
         return new NavbarPreview(activity, setting, null);
@@ -1020,15 +869,6 @@ final class NavbarPreview extends FrameLayout {
     /** What a demo acts out so its setting shows. */
     private enum Act { NONE, DRAG, TAPS, SCROLL, TAP_SWITCH }
 
-    /** Settings only the liquid glass bar has: their demos show it whatever the chosen style. */
-    private static final java.util.Set<Setting> LIQUID_ONLY = new java.util.HashSet<>(java.util.Arrays.asList(
-            LiquidGlassNavBarPatch.BLUR_RADIUS, LiquidGlassNavBarPatch.REFRACTION, NavbarStyle.OPACITY,
-            NavbarStyle.VIBRANCY, NavbarStyle.EDGE_CLARITY, NavbarStyle.GLARE, LiquidGlassNavBarPatch.TILT_LIGHT,
-            LiquidGlassNavBarPatch.SOUTHSTAR21_STYLE, LiquidGlassNavBarPatch.GLASSY_PILL,
-            LiquidGlassNavBarPatch.GLASS_WHILE_DRAGGING, LiquidGlassNavBarPatch.EDGE_COLORS, NavbarStyle.DROP_SIZE,
-            LiquidGlassNavBarPatch.BLUR_VIDEOS, LiquidGlassNavBarPatch.REELS_BLUR,
-            LiquidGlassNavBarPatch.REELS_CLEAR_GLASS));
-
     /**
      * Sweeps one setting between low and high while the bar acts out what shows it. The values
      * only live here: the stored settings and Instagram's bar are untouched.
@@ -1068,9 +908,6 @@ final class NavbarPreview extends FrameLayout {
             Boolean theme = null;
             // Haptics would buzz on every demo drag; only its own demo feels them.
             fixed.put(LiquidGlassNavBarPatch.HAPTICS.key, 0);
-            // The bar in the style chosen, unless the setting only exists on the glass.
-            fixed.put(LiquidGlassNavBarPatch.SOLID.key,
-                    !LIQUID_ONLY.contains(setting) && false ? 1 : 0);
             tilt = setting == LiquidGlassNavBarPatch.TILT_LIGHT;
             video = setting == LiquidGlassNavBarPatch.BLUR_VIDEOS;
             extend = setting == LiquidGlassNavBarPatch.EXTEND_CONTENT;
@@ -2875,7 +2712,7 @@ final class NavbarPreview extends FrameLayout {
             paint.setShadowLayer(4 * d * style.shadow + 0.5f, 0, 1.5f * d, Color.argb(Math.round(110 * style.shadow), 0, 0, 0));
             canvas.drawRoundRect(pill, r, r, paint);
             paint.clearShadowLayer();
-            paint.setColor(style.material(dark, style.solid ? 255 : Math.round(255 * Math.min(1f, style.opacity))));
+            paint.setColor(style.material(dark, Math.round(255 * Math.min(1f, style.opacity))));
             canvas.drawRoundRect(pill, r, r, paint);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(1f, 0.8f * d));

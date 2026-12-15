@@ -60,12 +60,6 @@ public final class LiquidGlassNavBarPatch {
                     + "over them like on iOS, and the liquid glass has something to show through it. Off, "
                     + "pages stop above the bar as they do on stock Instagram. Takes effect after Instagram "
                     + "restarts.");
-    static final BooleanSetting SOLID_REELS = new BooleanSetting("liquid_glass_solid_reels",
-            "Reels behind solid bar", "With the solid bar, reels run on behind it too.", true, false)
-            .help("With the solid bar, each reel runs on behind the bar like the other pages, darkened a "
-                    + "little there, with its caption and buttons moved up above it. Off, Reels stops above "
-                    + "the bar as it does on stock Instagram. The liquid glass bar has its own switch for "
-                    + "this, Blur under Reels. Takes effect after Instagram restarts.");
     static final BooleanSetting SHRINK_ON_SCROLL = new BooleanSetting("liquid_glass_shrink_on_scroll",
             "Shrink while scrolling", "Scrolling down shrinks the bar, scrolling up restores it.", false, true)
             .help("Scrolling down a feed shrinks the bar out of the way, scrolling back up brings it back.");
@@ -122,28 +116,6 @@ public final class LiquidGlassNavBarPatch {
             .help("Like on iOS 26: over a reel the bar is much clearer glass than over the feed, and the video "
                     + "plays on visibly through it. Off, the bar keeps the same tint on every tab, set by "
                     + "Opacity on the bar's page.");
-    /** The bar's style, picked with the two cards on its page: a solid pill, or liquid glass. */
-    static final BooleanSetting SOLID = new BooleanSetting("liquid_glass_solid",
-            "Solid", "Retired: Instagram's own bar is the solid one.", false, false);
-
-    /**
-     * Solid is the default on fresh installs, the lightest bar on any phone. Installs that had the
-     * patch before this choice existed keep the liquid glass they had. Decided on first run and
-     * stored, so later updates and resetting don't flip it.
-     */
-    private static boolean solidByDefault() {
-        Boolean solid = app.southstar21.extension.instagram.settings.Settings.decideOnce(
-                "liquid_glass_solid_default", () -> {
-                    android.content.Context context =
-                            app.southstar21.extension.instagram.settings.Settings.applicationOrNull();
-                    if (context == null) throw new IllegalStateException("No application yet");
-                    android.content.pm.PackageInfo info =
-                            context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-                    // Never updated since it was installed: a fresh install.
-                    return info.lastUpdateTime - info.firstInstallTime < 1000;
-                });
-        return solid == null || solid;
-    }
     static final BooleanSetting TILT_LIGHT = new BooleanSetting("liquid_glass_tilt_light",
             "Tilt light", "The glass catches the light as you tilt the phone.", false, false)
             .help("Like on iOS 26, a glint of light slides along the edge of the glass as you tilt the phone. It "
@@ -179,7 +151,7 @@ public final class LiquidGlassNavBarPatch {
             new SettingsGroup("Behavior", EXTEND_CONTENT, SHRINK_ON_SCROLL,
                     NavbarStyle.SHRUNK_SIZE.shownWhen(SHRINK_ON_SCROLL), SWITCH_AFTER_GLIDE, HAPTICS,
                     SWIPE_HIDE, CREATE_CIRCLE, BLUR_VIDEOS))
-            .unlisted(SOLID)
+            .header(NavbarPreview::garageHeader)
             // The liquid glass is tuned in the garage, opened from its card in the header.
             .studio("Glass garage",
                     (activity, focus, onClose, from) -> GlassGarage.open(activity, null, onClose, focus),
@@ -284,7 +256,6 @@ public final class LiquidGlassNavBarPatch {
      */
     public static boolean useSurfaceView(boolean original) {
         try {
-            // A solid bar can't see videos anyway: keep Instagram's lighter SurfaceView player.
             if (original && SETTINGS.isActive() && BLUR_VIDEOS.get()) return false;
         } catch (Throwable t) {
             Log.e(TAG, "SurfaceView check failed", t);

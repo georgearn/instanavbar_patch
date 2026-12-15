@@ -135,8 +135,6 @@ final class NavbarStyle {
     final boolean haptics;
     /** A tap on another tab opens it once the selection has glided there. */
     final boolean switchAfterGlide;
-    /** A plain opaque pill: nothing behind the bar is recorded, blurred or bent. */
-    final boolean solid;
     /** Demos only: the tilt the glint follows (radians) in place of the phone's, or NaN. */
     final float demoTilt;
     /** Demos only: the bar is over a video it can't see, as with Blur videos off. */
@@ -191,15 +189,13 @@ final class NavbarStyle {
         selectionInsetDp = i(SELECTION_INSET);
         dropScale = i(DROP_SIZE) / 100f;
         shrunkScale = i(SHRUNK_SIZE) / 100f;
-        solid = false;
-        // The solid bar has none of the glass: its selection is the plain capsule.
-        southstar21 = !solid && b(LiquidGlassNavBarPatch.SOUTHSTAR21_STYLE);
-        glassyPill = !solid && b(LiquidGlassNavBarPatch.GLASSY_PILL);
-        glassWhileDragging = !solid && b(LiquidGlassNavBarPatch.GLASS_WHILE_DRAGGING);
+        southstar21 = b(LiquidGlassNavBarPatch.SOUTHSTAR21_STYLE);
+        glassyPill = b(LiquidGlassNavBarPatch.GLASSY_PILL);
+        glassWhileDragging = b(LiquidGlassNavBarPatch.GLASS_WHILE_DRAGGING);
         edgeColors = i(LiquidGlassNavBarPatch.EDGE_COLORS) / 100f;
         haptics = b(LiquidGlassNavBarPatch.HAPTICS);
         switchAfterGlide = b(LiquidGlassNavBarPatch.SWITCH_AFTER_GLIDE);
-        tiltLight = !solid && b(LiquidGlassNavBarPatch.TILT_LIGHT);
+        tiltLight = b(LiquidGlassNavBarPatch.TILT_LIGHT);
         Integer tilt = overrides != null ? overrides.get(DEMO_TILT) : null;
         demoTilt = tilt != null ? tilt / 1000f : Float.NaN;
         Integer hole = overrides != null ? overrides.get(DEMO_VIDEO_HOLE) : null;

@@ -516,7 +516,6 @@ final class GlassGarage {
 
     private static NavbarStyle look(Map<String, Integer> values) {
         Map<String, Integer> map = new HashMap<>(values);
-        map.put(LiquidGlassNavBarPatch.SOLID.key, 0);
         map.put(LiquidGlassNavBarPatch.HAPTICS.key, 0);
         return NavbarStyle.withOverrides(map);
     }

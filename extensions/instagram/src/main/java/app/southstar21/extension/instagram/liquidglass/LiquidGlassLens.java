@@ -648,8 +648,7 @@ final class LiquidGlassLens extends View {
      */
     private void updateTilt(int windowVisibility) {
         boolean want = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && windowVisibility == VISIBLE
-                && tiltHolds == 0 && bar.getVisibility() == VISIBLE && style().tiltLight
-                && !style().solid;
+                && tiltHolds == 0 && bar.getVisibility() == VISIBLE && style().tiltLight;
         if (want == tilting) return;
         tilting = want;
         TiltLight.setActive(getContext(), tiltListener, want);

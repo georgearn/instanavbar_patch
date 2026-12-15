@@ -419,22 +419,6 @@ final class LiquidGlassDrawable extends Drawable {
         getPill();
         if (pill.width() <= 0 || pill.height() <= 0) return;
         float radius = cornerRadius();
-        if (style.solid) {
-            // Nothing behind the bar is recorded: an opaque pill, then the same glow and rim.
-            if (backdrop != null) {
-                // Let go of the last recording; made again if the glass comes back.
-                backdrop.discardDisplayList();
-                refracted.discardDisplayList();
-                clipped.discardDisplayList();
-                backdrop = refracted = clipped = null;
-                effectsValid = false;
-            }
-            tintPaint.setColor(materialColor(255));
-            canvas.drawRoundRect(pill, radius, radius, tintPaint);
-            drawGlow(canvas, radius);
-            drawRim(canvas, radius);
-            return;
-        }
         stepTint();
 
         boolean glassDrawn = false;
