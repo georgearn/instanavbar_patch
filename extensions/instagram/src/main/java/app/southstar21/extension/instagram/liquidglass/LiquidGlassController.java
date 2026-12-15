@@ -676,7 +676,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         // A solid bar has no glass, and no blur along the bottom either.
         NavbarStyle style = styleSource.get();
         // On Reels each reel brings its own strip, which scrolls with it.
-        setShown(bottomBlur, barShown && !style.solid && !style.demoVideoHole && !reelsBlurShown(), live);
+        setShown(bottomBlur, barShown && !(nativeFloating && isReelsSelected()) && !style.solid && !style.demoVideoHole && !reelsBlurShown(), live);
     }
 
     private static void setShown(View v, boolean shown, boolean live) {
@@ -1135,7 +1135,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
 
     /** Reels runs behind the bar, with a strip per reel (see ReelsBlur). */
     private boolean reelsBlurShown() {
-        return reelsBlur != null && reelsBehindBar(styleSource.get().solid) && isReelsSelected();
+        // Instagram's own bar stops the video above it, on black: no strip to draw.
+        return !nativeFloating && reelsBlur != null && reelsBehindBar(styleSource.get().solid) && isReelsSelected();
     }
 
     /**
