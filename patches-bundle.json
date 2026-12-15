@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T08:39:15",
-  "description": "## [1.1.0](https://github.com/georgearn/instanavbar_patch/compare/v1.0.9...v1.1.0) (2026-12-15)\n\n### ✨ New Features\n\n* **Instagram:** Keep the bar in place on pages that stop above the gesture bar, and add a circle behind + ([d34ee67](https://github.com/georgearn/instanavbar_patch/commit/d34ee67bee75e6255e0e73a1348d42929de341b3))",
-  "download_url": "https://github.com/georgearn/instanavbar_patch/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-15T11:17:41",
+  "description": "## [1.2.0](https://github.com/georgearn/instanavbar_patch/compare/v1.1.0...v1.2.0) (2026-12-15)\n\n### ✨ New Features\n\n* **Instagram:** Swipe down on the bar to hide it, with a handle to bring it back ([759bb17](https://github.com/georgearn/instanavbar_patch/commit/759bb17d1217f6d58e65052b0df9d11ce0934fb9))",
+  "download_url": "https://github.com/georgearn/instanavbar_patch/releases/download/v1.2.0/patches-1.2.0.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.2.0"
 }
