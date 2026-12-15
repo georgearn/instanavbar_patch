@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/georgearn/instanavbar_patch/compare/v1.3.0...v1.4.0) (2026-12-15)
+
+### ✨ New Features
+
+* **Instagram:** Subtler circle behind + and a right arrow on the restore tab ([c9ebd40](https://github.com/georgearn/instanavbar_patch/commit/c9ebd40d76bf9cd211ceb5793a56c7858c45cca1))
+
 ## [1.3.0](https://github.com/georgearn/instanavbar_patch/compare/v1.2.0...v1.3.0) (2026-12-15)
 
 ### ✨ New Features
