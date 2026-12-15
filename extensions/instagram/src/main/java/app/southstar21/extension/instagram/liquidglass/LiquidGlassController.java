@@ -67,8 +67,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private boolean hiddenByUs;
     private View hiddenOnTab;
     private int bottomInset;
-    /** Instagram's own floating tab bar is in use: it sizes and places itself, we only add glass. */
-    private boolean nativeFloating;
     /** The bar's own bottom margin, and the one we gave it to follow the navigation bar gap. */
     private int baseBarMargin;
     private int appliedBarMargin = Integer.MIN_VALUE;
@@ -581,7 +579,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         // padded for it: keep the chosen size and style, but leave placement and margins alone.
         updateSystemBarInsets();
         enforceGeometry();
-        if (!nativeFloating) enforceContentMargins();
+        enforceContentMargins();
         enforceScrollerPadding();
         enforceEdgeBlurs(live);
         enforceFloating();
@@ -661,7 +659,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         bottomBlur.setDark(dark);
         NavbarStyle style = styleSource.get();
         // On Reels each reel brings its own strip, which scrolls with it.
-        setShown(bottomBlur, barShown && !(nativeFloating && isReelsSelected()) && !style.demoVideoHole && !reelsBlurShown(), live);
+        setShown(bottomBlur, barShown && !style.demoVideoHole && !reelsBlurShown(), live);
     }
 
     private static void setShown(View v, boolean shown, boolean live) {
@@ -681,7 +679,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         for (int i = 0; i < bar.getChildCount(); i++) {
             View child = bar.getChildAt(i);
             if (child.getBackground() instanceof android.graphics.drawable.StateListDrawable) {
-                if (!preview) nativeFloating = true;
                 child.setBackground(null);
             }
         }
@@ -1091,7 +1088,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     /** Reels runs behind the bar, with a strip per reel (see ReelsBlur). */
     private boolean reelsBlurShown() {
         // Instagram's own bar stops the video above it, on black: no strip to draw.
-        return !nativeFloating && reelsBlur != null && glassReels && isReelsSelected();
+        return reelsBlur != null && glassReels && isReelsSelected();
     }
 
     /** False while Instagram hides the bar (gone, collapsed or slid off screen). */
@@ -1163,8 +1160,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         if (now - scrollerPadAt < 250) return;
         scrollerPadAt = now;
         // A bar that's gone leaves the paddings as they are: taking them away would jump the list.
-        // Instagram's own bar pads its pages itself; padding them again pulled the last rows back under.
-        if (nativeFloating || !isBarShown() || preview) return;
+        if (!isBarShown() || preview) return;
         ViewGroup parent = (ViewGroup) bar.getParent();
         parent.getLocationInWindow(location);
         int barTop = location[1] + bar.getTop() + Math.round(glass.getPill().top);
