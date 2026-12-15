@@ -1,3 +1,9 @@
+## [1.6.7](https://github.com/georgearn/instanavbar_patch/compare/v1.6.6...v1.6.7) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* release the revert of the native floating bar mode ([ce983fb](https://github.com/georgearn/instanavbar_patch/commit/ce983fbf1f0104052ac729f368e7a34ad023ce19))
+
 ## [1.6.6](https://github.com/georgearn/instanavbar_patch/compare/v1.6.5...v1.6.6) (2026-12-15)
 
 ### 🐛 Bug Fixes
