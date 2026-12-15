@@ -589,14 +589,15 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         stripNativeTabHighlights();
         enforceCreateCircle();
         enforceHidden();
+        // Instagram's own floating bar already sits on the screen's bottom edge and its pages are
+        // padded for it: keep the chosen size and style, but leave placement and margins alone.
         if (nativeFloating) {
             bottomInset = 0;
-            enforceNativeGeometry();
         } else {
             updateSystemBarInsets();
-            enforceGeometry();
-            enforceContentMargins();
         }
+        enforceGeometry();
+        if (!nativeFloating) enforceContentMargins();
         enforceEdgeBlurs(live);
         enforceFloating();
     }
@@ -936,49 +937,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private static float luminance(int color) {
         return (0.2126f * Color.red(color) + 0.7152f * Color.green(color)
                 + 0.0722f * Color.blue(color)) / 255f;
-    }
-
-    /**
-     * With Instagram's floating bar the bar view already sits where it should and its containers
-     * are padded for it, so nothing is resized or moved: the glass pill is the bar less its own
-     * padding, and the lens and blur follow the bar's real size.
-     */
-    private void enforceNativeGeometry() {
-        int width = bar.getWidth();
-        if (width <= 0) return;
-        NavbarStyle style = styleSource.get();
-        if (style.version != appliedStyleVersion) {
-            appliedStyleVersion = style.version;
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                float elevation = 6f * density * style.shadow;
-                bar.setElevation(elevation);
-                lens.setElevation(elevation + 0.1f);
-                bar.invalidateOutline();
-            }
-        }
-        int height = bar.getHeight();
-        ViewGroup.LayoutParams lensLp = lens.getLayoutParams();
-        if (height > 0 && lensLp.height != height + lens.extraTop) {
-            appliedHeight = height;
-            lensLp.height = height + lens.extraTop;
-            lens.setLayoutParams(lensLp);
-            relaidOut = true;
-        }
-        // The pill wraps the tabs themselves: Instagram's bar is taller than its tabs, which left
-        // the icons below the pill's center.
-        int tabTop = Integer.MAX_VALUE, tabBottom = 0;
-        for (int i = 0; i < bar.getChildCount(); i++) {
-            View child = bar.getChildAt(i);
-            if (child.getVisibility() == View.GONE || child.getHeight() <= 0) continue;
-            tabTop = Math.min(tabTop, child.getTop());
-            tabBottom = Math.max(tabBottom, child.getBottom());
-        }
-        if (tabBottom > tabTop) {
-            glass.setPillInsets(bar.getPaddingLeft(), tabTop, bar.getPaddingRight(), height - tabBottom);
-        } else {
-            glass.setPillInsets(bar.getPaddingLeft(), bar.getPaddingRight(), bar.getPaddingBottom());
-        }
-        bar.invalidateOutline();
     }
 
     private void enforceGeometry() {
