@@ -1,3 +1,9 @@
+## [1.6.9](https://github.com/georgearn/instanavbar_patch/compare/v1.6.8...v1.6.9) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** back to leaving Instagram's native floating bar's size, margins and page padding alone ([552d98e](https://github.com/georgearn/instanavbar_patch/commit/552d98e5cea9793443fb9755ef2f48615ac71b54))
+
 ## [1.6.8](https://github.com/georgearn/instanavbar_patch/compare/v1.6.7...v1.6.8) (2026-12-15)
 
 ### 🐛 Bug Fixes
