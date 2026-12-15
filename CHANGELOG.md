@@ -1,3 +1,10 @@
+## [1.6.6](https://github.com/georgearn/instanavbar_patch/compare/v1.6.5...v1.6.6) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** apply the chosen bar size on Instagram's native bar again ([71172b9](https://github.com/georgearn/instanavbar_patch/commit/71172b9b65d1a013cc81b59df44eecab5655b259))
+* **Instagram:** don't pad lists a second time under Instagram's own bar ([d1d2298](https://github.com/georgearn/instanavbar_patch/commit/d1d2298b004edf71c83e43257769c6d8c57b822f))
+
 ## [1.6.5](https://github.com/georgearn/instanavbar_patch/compare/v1.6.4...v1.6.5) (2026-12-15)
 
 ### 🐛 Bug Fixes
