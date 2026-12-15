@@ -579,11 +579,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         enforceHidden();
         // Instagram's own floating bar already sits on the screen's bottom edge and its pages are
         // padded for it: keep the chosen size and style, but leave placement and margins alone.
-        if (nativeFloating) {
-            bottomInset = 0;
-        } else {
-            updateSystemBarInsets();
-        }
+        updateSystemBarInsets();
         if (nativeFloating) {
             enforceNativeGeometry();
         } else {
@@ -948,6 +944,20 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
                 bar.setElevation(elevation);
                 lens.setElevation(elevation + 0.1f);
                 bar.invalidateOutline();
+            }
+        }
+        // A page whose container stops above the navigation bar lifts the bar by that gap: push it
+        // down by the same amount, so it stays where it is on the other pages.
+        ViewGroup.LayoutParams barLp = bar.getLayoutParams();
+        if (barLp instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) barLp;
+            if (margins.bottomMargin != appliedBarMargin) baseBarMargin = margins.bottomMargin;
+            int wantMargin = baseBarMargin - bottomInset;
+            appliedBarMargin = wantMargin;
+            if (margins.bottomMargin != wantMargin) {
+                margins.bottomMargin = wantMargin;
+                bar.setLayoutParams(barLp);
+                relaidOut = true;
             }
         }
         ViewGroup.LayoutParams lensLp = lens.getLayoutParams();
