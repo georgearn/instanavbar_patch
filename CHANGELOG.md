@@ -1,3 +1,13 @@
+## [1.5.0](https://github.com/georgearn/instanavbar_patch/compare/v1.4.0...v1.5.0) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** no Reels blur strip or bottom blur over native bar's black area ([b6e954c](https://github.com/georgearn/instanavbar_patch/commit/b6e954cb3b6845df55279448c64ce8aa32209af6))
+
+### ✨ New Features
+
+* **Instagram:** build glass on Instagram's native floating tab bar when present ([35e2c7e](https://github.com/georgearn/instanavbar_patch/commit/35e2c7e9a43180197248cb2367782bea117e5d21))
+
 ## [1.4.0](https://github.com/georgearn/instanavbar_patch/compare/v1.3.0...v1.4.0) (2026-12-15)
 
 ### ✨ New Features

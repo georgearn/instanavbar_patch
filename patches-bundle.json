@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T20:55:58",
-  "description": "## [1.4.0](https://github.com/georgearn/instanavbar_patch/compare/v1.3.0...v1.4.0) (2026-12-15)\n\n### ✨ New Features\n\n* **Instagram:** Subtler circle behind + and a right arrow on the restore tab ([c9ebd40](https://github.com/georgearn/instanavbar_patch/commit/c9ebd40d76bf9cd211ceb5793a56c7858c45cca1))",
-  "download_url": "https://github.com/georgearn/instanavbar_patch/releases/download/v1.4.0/patches-1.4.0.mpp",
+  "created_at": "2026-12-15T21:26:36",
+  "description": "## [1.5.0](https://github.com/georgearn/instanavbar_patch/compare/v1.4.0...v1.5.0) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* **Instagram:** no Reels blur strip or bottom blur over native bar's black area ([b6e954c](https://github.com/georgearn/instanavbar_patch/commit/b6e954cb3b6845df55279448c64ce8aa32209af6))\n\n### ✨ New Features\n\n* **Instagram:** build glass on Instagram's native floating tab bar when present ([35e2c7e](https://github.com/georgearn/instanavbar_patch/commit/35e2c7e9a43180197248cb2367782bea117e5d21))",
+  "download_url": "https://github.com/georgearn/instanavbar_patch/releases/download/v1.5.0/patches-1.5.0.mpp",
   "signature_download_url": "",
-  "version": "1.4.0"
+  "version": "1.5.0"
 }
