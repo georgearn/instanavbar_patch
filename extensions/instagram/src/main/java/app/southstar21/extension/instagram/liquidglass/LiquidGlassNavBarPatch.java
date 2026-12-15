@@ -69,6 +69,10 @@ public final class LiquidGlassNavBarPatch {
     static final BooleanSetting SHRINK_ON_SCROLL = new BooleanSetting("liquid_glass_shrink_on_scroll",
             "Shrink while scrolling", "Scrolling down shrinks the bar, scrolling up restores it.", false, true)
             .help("Scrolling down a feed shrinks the bar out of the way, scrolling back up brings it back.");
+    static final BooleanSetting CREATE_CIRCLE = new BooleanSetting("liquid_glass_create_circle",
+            "Circle behind +", "Puts the + tab on a soft see-through circle.", false, true)
+            .help("The + tab to make a new post gets a faint round backdrop, so it reads as a button "
+                    + "rather than a tab.");
     static final BooleanSetting BLUR_VIDEOS = new BooleanSetting("liquid_glass_blur_videos",
             "Blur videos behind the bar", "Plays videos so the glass can see them, and blurs them like the rest "
             + "of the feed.", true, true)
@@ -170,7 +174,7 @@ public final class LiquidGlassNavBarPatch {
             LiquidGlassNavBarPatch::isIncluded,
             new SettingsGroup("Behavior", EXTEND_CONTENT, SOLID_REELS.shownWhen(EXTEND_CONTENT), SHRINK_ON_SCROLL,
                     NavbarStyle.SHRUNK_SIZE.shownWhen(SHRINK_ON_SCROLL), SWITCH_AFTER_GLIDE, HAPTICS,
-                    BLUR_VIDEOS))
+                    CREATE_CIRCLE, BLUR_VIDEOS))
             .header(NavbarPreview::styleCards)
             .unlisted(SOLID)
             .customize("Customize solid bar", "Color, shape and selection, with a live preview.",

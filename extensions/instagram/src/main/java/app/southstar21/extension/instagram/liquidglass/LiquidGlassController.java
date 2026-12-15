@@ -1,7 +1,9 @@
 package app.southstar21.extension.instagram.liquidglass;
 
 import android.content.res.Configuration;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.view.View;
@@ -60,7 +62,11 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private FloatingAboveBar instants;
     private final int[] location = new int[2];
     /** How far the bar's container stops short of the screen bottom for the navigation bar. */
+    private final int createTabId;
     private int bottomInset;
+    /** The bar's own bottom margin, and the one we gave it to follow the navigation bar gap. */
+    private int baseBarMargin;
+    private int appliedBarMargin = Integer.MIN_VALUE;
 
     // Last values we applied, used to notice when Instagram overwrites them.
     private int baseHeight = -1;
@@ -104,6 +110,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         this.glass = new LiquidGlassDrawable(bar, density, styleSource);
         this.lens = new LiquidGlassLens(bar.getContext(), bar, glass, density, styleSource);
         this.reelsTabId = bar.getResources().getIdentifier("clips_tab", "id", "com.instagram.android");
+        this.createTabId = bar.getResources().getIdentifier("creation_tab", "id", "com.instagram.android");
         this.sampler = new BackdropSampler(bar, glass::setBackdropLuminance);
         this.snapshots = new SurfaceSnapshots(bar);
         glass.setSnapshots(snapshots);
@@ -562,6 +569,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         if (shadow != null && shadow.getAlpha() != 0f) shadow.setAlpha(0f);
 
         stripNativeTabHighlights();
+        enforceCreateCircle();
         updateSystemBarInsets();
         enforceGeometry();
         enforceContentMargins();
@@ -630,7 +638,9 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         if (bottomBlur == null) return;
         boolean barShown = bar.getVisibility() == View.VISIBLE && bar.getHeight() > 0;
         boolean dark = isDark();
-        int height = bar.getHeight() + bottomInset + bottomBlur.extraTop;
+        // The bar sits on the screen's bottom edge (see enforceGeometry), so the blur above it
+        // is as tall as the bar and its own reach, wherever the page's container ends.
+        int height = bar.getHeight() + bottomBlur.extraTop;
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) bottomBlur.getLayoutParams();
         if (lp.height != height || lp.bottomMargin != -bottomInset) {
             lp.height = height;
@@ -664,6 +674,73 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             if (child.getBackground() instanceof android.graphics.drawable.StateListDrawable) {
                 child.setBackground(null);
             }
+        }
+    }
+
+    /** A faint round backdrop behind the + tab, so it reads as a button. */
+    private static final class CircleBehind extends Drawable {
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float density;
+        private boolean dark;
+
+        CircleBehind(float density, boolean dark) {
+            this.density = density;
+            rim.setStyle(Paint.Style.STROKE);
+            rim.setStrokeWidth(Math.max(1f, density * 0.75f));
+            setDark(dark);
+        }
+
+        void setDark(boolean dark) {
+            this.dark = dark;
+            fill.setColor(dark ? 0x2EFFFFFF : 0x1A000000);
+            rim.setColor(dark ? 0x40FFFFFF : 0x26000000);
+            invalidateSelf();
+        }
+
+        boolean isDark() {
+            return dark;
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            float diameter = Math.min(40f * density, Math.min(b.width(), b.height()) - 8f * density);
+            if (diameter <= 0f) return;
+            float cx = b.exactCenterX();
+            float cy = b.exactCenterY();
+            canvas.drawCircle(cx, cy, diameter / 2f, fill);
+            canvas.drawCircle(cx, cy, diameter / 2f - rim.getStrokeWidth() / 2f, rim);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter colorFilter) {
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    private void enforceCreateCircle() {
+        if (createTabId == 0 || preview) return;
+        View tab = bar.findViewById(createTabId);
+        if (tab == null) return;
+        Drawable background = tab.getBackground();
+        if (!LiquidGlassNavBarPatch.CREATE_CIRCLE.get()) {
+            if (background instanceof CircleBehind) tab.setBackground(null);
+            return;
+        }
+        boolean dark = isDark();
+        if (background instanceof CircleBehind) {
+            if (((CircleBehind) background).isDark() != dark) ((CircleBehind) background).setDark(dark);
+        } else {
+            tab.setBackground(new CircleBehind(density, dark));
         }
     }
 
@@ -770,6 +847,20 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
 
         int gap = dp(style.bottomGapDp);
         ViewGroup.LayoutParams lp = bar.getLayoutParams();
+        // Some pages' containers stop above the navigation bar (a post opened from Notifications),
+        // which lifted the bar by that gap. Pushing it down by the same amount keeps it where it
+        // is on the other tabs. Values Instagram sets itself become the new base.
+        if (lp instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) lp;
+            if (margins.bottomMargin != appliedBarMargin) baseBarMargin = margins.bottomMargin;
+            int wantMargin = baseBarMargin - bottomInset;
+            appliedBarMargin = wantMargin;
+            if (margins.bottomMargin != wantMargin) {
+                margins.bottomMargin = wantMargin;
+                bar.setLayoutParams(lp);
+                relaidOut = true;
+            }
+        }
         // A height we didn't set is Instagram's own: the base everything is added to.
         if (lp != null && lp.height > 0 && lp.height != appliedHeight) baseHeight = lp.height;
         int empty = emptyAboveTabs();
@@ -959,7 +1050,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
      * navigation bar again, or the reel's comment box ends up under the gesture pill.
      */
     private int contentMarginTarget() {
-        return !isBarShown() ? 0 : contentBehindBar() ? -bottomInset : appliedHeight;
+        return !isBarShown() ? 0 : contentBehindBar() ? -bottomInset : appliedHeight - bottomInset;
     }
 
     /**
