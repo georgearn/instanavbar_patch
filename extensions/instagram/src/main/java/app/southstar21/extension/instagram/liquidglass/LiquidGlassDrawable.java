@@ -168,7 +168,7 @@ final class LiquidGlassDrawable extends Drawable {
     private float glow;
     private float glowX;
     private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private int insetLeft, insetRight, insetBottom;
+    private int insetLeft, insetRight, insetBottom, insetTop;
     private boolean dark;
     private Integer hostColorHint;
     /** Brightness of the content around the pill, from {@link BackdropSampler}. */
@@ -234,6 +234,11 @@ final class LiquidGlassDrawable extends Drawable {
     }
 
     void setPillInsets(int left, int right, int bottom) {
+        setPillInsets(left, 0, right, bottom);
+    }
+
+    void setPillInsets(int left, int top, int right, int bottom) {
+        insetTop = top;
         insetLeft = left;
         insetRight = right;
         insetBottom = bottom;
@@ -355,7 +360,7 @@ final class LiquidGlassDrawable extends Drawable {
     /** Full size pill bounds in the host's coordinates, ignoring minimization. */
     RectF getFullPill() {
         Rect b = getBounds();
-        fullPill.set(b.left + insetLeft, b.top, b.right - insetRight, b.bottom - insetBottom);
+        fullPill.set(b.left + insetLeft, b.top + insetTop, b.right - insetRight, b.bottom - insetBottom);
         return fullPill;
     }
 

@@ -964,7 +964,20 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             lens.setLayoutParams(lensLp);
             relaidOut = true;
         }
-        glass.setPillInsets(bar.getPaddingLeft(), bar.getPaddingRight(), bar.getPaddingBottom());
+        // The pill wraps the tabs themselves: Instagram's bar is taller than its tabs, which left
+        // the icons below the pill's center.
+        int tabTop = Integer.MAX_VALUE, tabBottom = 0;
+        for (int i = 0; i < bar.getChildCount(); i++) {
+            View child = bar.getChildAt(i);
+            if (child.getVisibility() == View.GONE || child.getHeight() <= 0) continue;
+            tabTop = Math.min(tabTop, child.getTop());
+            tabBottom = Math.max(tabBottom, child.getBottom());
+        }
+        if (tabBottom > tabTop) {
+            glass.setPillInsets(bar.getPaddingLeft(), tabTop, bar.getPaddingRight(), height - tabBottom);
+        } else {
+            glass.setPillInsets(bar.getPaddingLeft(), bar.getPaddingRight(), bar.getPaddingBottom());
+        }
         bar.invalidateOutline();
     }
 
