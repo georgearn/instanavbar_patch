@@ -1,3 +1,9 @@
+## [1.6.3](https://github.com/georgearn/instanavbar_patch/compare/v1.6.2...v1.6.3) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** search the whole window for the page list to pad ([1e75815](https://github.com/georgearn/instanavbar_patch/commit/1e758156a1d9e66a1a552475f83f53181fae4d8e))
+
 ## [1.6.2](https://github.com/georgearn/instanavbar_patch/compare/v1.6.1...v1.6.2) (2026-12-15)
 
 ### 🐛 Bug Fixes
