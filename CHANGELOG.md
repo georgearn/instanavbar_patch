@@ -1,3 +1,9 @@
+## [1.6.1](https://github.com/georgearn/instanavbar_patch/compare/v1.6.0...v1.6.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** pad lists by how far they run under the bar, in native mode too ([55886ef](https://github.com/georgearn/instanavbar_patch/commit/55886efef3e5d05fcd049edda1d6884b600094f8))
+
 ## [1.6.0](https://github.com/georgearn/instanavbar_patch/compare/v1.5.3...v1.6.0) (2026-12-15)
 
 ### ✨ New Features
