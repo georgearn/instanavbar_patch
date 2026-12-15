@@ -1159,7 +1159,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         if (now - scrollerPadAt < 250) return;
         scrollerPadAt = now;
         // A bar that's gone leaves the paddings as they are: taking them away would jump the list.
-        if (!isBarShown() || preview) return;
+        // With Content behind bar off, pages stop above the bar and need no padding.
+        if (!extendContent || !isBarShown() || preview) return;
         ViewGroup parent = (ViewGroup) bar.getParent();
         parent.getLocationInWindow(location);
         int barTop = location[1] + bar.getTop() + Math.round(glass.getPill().top);
