@@ -1,3 +1,9 @@
+## [1.6.17](https://github.com/georgearn/instanavbar_patch/compare/v1.6.16...v1.6.17) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** size the native bar's pill by Side margin alone, dropping Instagram's own side padding ([ce6c7fe](https://github.com/georgearn/instanavbar_patch/commit/ce6c7fee190bc1d919bd54023c962e4c1b06ae3a))
+
 ## [1.6.16](https://github.com/georgearn/instanavbar_patch/compare/v1.6.15...v1.6.16) (2026-12-16)
 
 ### 🐛 Bug Fixes
