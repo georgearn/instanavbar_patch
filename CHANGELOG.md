@@ -1,3 +1,10 @@
+## [1.6.23](https://github.com/georgearn/instanavbar_patch/compare/v1.6.22...v1.6.23) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** hold bar previews through a public helper after removing the garage ([02e6215](https://github.com/georgearn/instanavbar_patch/commit/02e62155e09dc3dbe5915ce00ab0ba92d963b9c6))
+* **Instagram:** remove the Glass garage code, builds and unused preset helpers ([a09b8f0](https://github.com/georgearn/instanavbar_patch/commit/a09b8f04070e73493373663143f16e44c72dcec4))
+
 ## [1.6.22](https://github.com/georgearn/instanavbar_patch/compare/v1.6.21...v1.6.22) (2026-12-16)
 
 ### 🐛 Bug Fixes
