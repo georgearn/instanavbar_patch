@@ -1,3 +1,9 @@
+## [1.6.20](https://github.com/georgearn/instanavbar_patch/compare/v1.6.19...v1.6.20) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** keep the glass within the native bar's height, wrapping the tab row ([eb288fb](https://github.com/georgearn/instanavbar_patch/commit/eb288fbec46f17045b840b7fb6850f86e9c18fbf))
+
 ## [1.6.19](https://github.com/georgearn/instanavbar_patch/compare/v1.6.18...v1.6.19) (2026-12-16)
 
 ### 🐛 Bug Fixes
