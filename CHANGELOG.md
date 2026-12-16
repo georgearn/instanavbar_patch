@@ -1,3 +1,9 @@
+## [1.6.16](https://github.com/georgearn/instanavbar_patch/compare/v1.6.15...v1.6.16) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** pad page lists under Instagram's native bar by how far they run under it ([1342dc2](https://github.com/georgearn/instanavbar_patch/commit/1342dc2f0f5030a39eeb032e14b434ede8896c51))
+
 ## [1.6.15](https://github.com/georgearn/instanavbar_patch/compare/v1.6.14...v1.6.15) (2026-12-16)
 
 ### 🐛 Bug Fixes
