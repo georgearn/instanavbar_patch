@@ -53,6 +53,10 @@ public final class LiquidGlassNavBarPatch {
             "3D selection pill", "The selected tab's pill gets a glass body with a highlight, rim and shadow.", false,
             false)
             .help("Gives the selected tab's resting capsule a glass body: a shadow, a highlight on top and a bright rim.");
+    static final app.southstar21.extension.instagram.settings.ChoiceSetting GLASS_LOOK =
+            new app.southstar21.extension.instagram.settings.ChoiceSetting("liquid_glass_look", "Glass look",
+                    "iOS is the default glass, Clear shows more of what is behind the bar, Frosted blurs it "
+                    + "heavily.", false, new String[]{"iOS", "Clear", "Frosted"}, null, 0);
     static final BooleanSetting EXTEND_CONTENT = new BooleanSetting("liquid_glass_extend_content",
             "Content behind bar", "Pages run on under the bar, so it floats over them.", true,
             LiquidGlassNavBarPatch::extendContentBehindBar)
@@ -148,26 +152,9 @@ public final class LiquidGlassNavBarPatch {
             "Navigation bar",
             "A floating tab bar with iOS 26 style liquid glass.",
             LiquidGlassNavBarPatch::isIncluded,
-            new SettingsGroup("Behavior", EXTEND_CONTENT, SHRINK_ON_SCROLL,
+            new SettingsGroup("Behavior", GLASS_LOOK, EXTEND_CONTENT, SHRINK_ON_SCROLL,
                     NavbarStyle.SHRUNK_SIZE.shownWhen(SHRINK_ON_SCROLL), SWITCH_AFTER_GLIDE, HAPTICS,
                     SWIPE_HIDE, CREATE_CIRCLE, BLUR_VIDEOS))
-            .header(NavbarPreview::garageHeader)
-            // The liquid glass is tuned in the garage, opened from its card in the header.
-            .studio("Glass garage",
-                    (activity, focus, onClose, from) -> GlassGarage.open(activity, null, onClose, focus),
-                    new SettingsGroup("Style", "The Drop style moves differently: the bar shrinks back "
-                            + "and leans under your finger and the selection becomes a drop of glass.",
-                            SOUTHSTAR21_STYLE),
-                    new SettingsGroup("Glass", "Refraction needs Android 13+, blur needs Android 12+.",
-                            BLUR_RADIUS, REFRACTION, NavbarStyle.OPACITY, NavbarStyle.VIBRANCY,
-                            NavbarStyle.EDGE_CLARITY, NavbarStyle.RIM, NavbarStyle.GLARE,
-                            NavbarStyle.SHADOW, NavbarStyle.TINT, TILT_LIGHT),
-                    new SettingsGroup("Shape", NavbarStyle.HEIGHT, NavbarStyle.SIDE_MARGIN,
-                            NavbarStyle.BOTTOM_GAP, NavbarStyle.ROUNDNESS, NavbarStyle.TAB_INSET),
-                    new SettingsGroup("Selection", "Edge colors need Android 13+.",
-                            NavbarStyle.SELECTION_SHADE, NavbarStyle.SELECTION_WIDTH,
-                            NavbarStyle.SELECTION_INSET, GLASSY_PILL, GLASS_WHILE_DRAGGING, EDGE_COLORS,
-                            NavbarStyle.DROP_SIZE.shownWhen(SOUTHSTAR21_STYLE)))
             .demos(NavbarPreview::demo)
             .icon(Icons.Glyph.GLASS, 0xFF5E5CE6)
             .about("Turns Instagram's floating tab bar into iOS 26 liquid glass: what scrolls behind it is blurred "

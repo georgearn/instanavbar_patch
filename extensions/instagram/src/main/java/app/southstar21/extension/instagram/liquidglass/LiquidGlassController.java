@@ -67,8 +67,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private boolean hiddenByUs;
     private View hiddenOnTab;
     private int bottomInset;
-    /** Instagram's own floating tab bar is in use: it sizes and places itself, we only add glass. */
-    private boolean nativeFloating;
     /** The bar's own bottom margin, and the one we gave it to follow the navigation bar gap. */
     private int baseBarMargin;
     private int appliedBarMargin = Integer.MIN_VALUE;
@@ -83,7 +81,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private int appliedGrow = -1;
     /** The side padding of Instagram's that the padding was last applied with (see sidePadding). */
     private int keptPadLeft = -1, keptPadRight = -1;
-    private int nativeBaseLeft, nativeBaseRight, nativeAppliedLeft = -1, nativeAppliedRight = -1;
     /** The NavbarStyle version the shadow was last applied for. */
     private int appliedStyleVersion = -1;
     /** The sizes and margins the padding was last applied for. */
@@ -578,14 +575,11 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         stripNativeTabHighlights();
         enforceCreateCircle();
         enforceHidden();
+        // Instagram's own floating bar already sits on the screen's bottom edge and its pages are
+        // padded for it: keep the chosen size and style, but leave placement and margins alone.
         updateSystemBarInsets();
-        if (nativeFloating) {
-            enforceNativeGeometry();
-        } else {
-            enforceGeometry();
-            enforceContentMargins();
-        }
-        enforceScrollerPadding();
+        enforceGeometry();
+        enforceContentMargins();
         enforceEdgeBlurs(live);
         enforceFloating();
     }
@@ -664,7 +658,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         bottomBlur.setDark(dark);
         NavbarStyle style = styleSource.get();
         // On Reels each reel brings its own strip, which scrolls with it.
-        setShown(bottomBlur, barShown && !(nativeFloating && isReelsSelected()) && !style.demoVideoHole && !reelsBlurShown(), live);
+        setShown(bottomBlur, barShown && !style.demoVideoHole && !reelsBlurShown(), live);
     }
 
     private static void setShown(View v, boolean shown, boolean live) {
@@ -684,7 +678,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         for (int i = 0; i < bar.getChildCount(); i++) {
             View child = bar.getChildAt(i);
             if (child.getBackground() instanceof android.graphics.drawable.StateListDrawable) {
-                if (!preview) nativeFloating = true;
                 child.setBackground(null);
             }
         }
@@ -926,83 +919,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
                 + 0.0722f * Color.blue(color)) / 255f;
     }
 
-    /**
-     * Instagram's floating bar sizes itself and its pages are padded for exactly that size: any
-     * change to the bar's height, margins or padding left the last rows of a list behind it. So
-     * nothing is resized; the glass pill wraps the tabs, and the lens and blur follow the bar.
-     */
-    private void enforceNativeGeometry() {
-        int width = bar.getWidth();
-        int height = bar.getHeight();
-        if (width <= 0 || height <= 0) return;
-        NavbarStyle style = styleSource.get();
-        if (style.version != appliedStyleVersion) {
-            appliedStyleVersion = style.version;
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                float elevation = 6f * density * style.shadow;
-                bar.setElevation(elevation);
-                lens.setElevation(elevation + 0.1f);
-                bar.invalidateOutline();
-            }
-        }
-        // A page whose container stops above the navigation bar lifts the bar by that gap: push it
-        // down by the same amount, so it stays where it is on the other pages.
-        ViewGroup.LayoutParams barLp = bar.getLayoutParams();
-        if (barLp instanceof ViewGroup.MarginLayoutParams) {
-            ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) barLp;
-            if (margins.bottomMargin != appliedBarMargin) baseBarMargin = margins.bottomMargin;
-            int wantMargin = baseBarMargin - bottomInset;
-            appliedBarMargin = wantMargin;
-            if (margins.bottomMargin != wantMargin) {
-                margins.bottomMargin = wantMargin;
-                bar.setLayoutParams(barLp);
-                relaidOut = true;
-            }
-        }
-        // Only the sides are sized (Side margin, Tab inset): the bar's height and vertical
-        // padding stay Instagram's, as its pages are padded for exactly that.
-        if (bar.getPaddingLeft() != nativeAppliedLeft || bar.getPaddingRight() != nativeAppliedRight) {
-            // Instagram's own side padding (24dp a side on some builds) is dropped but for what
-            // clears the system bars: the pill's width is the Side margin's alone.
-            nativeBaseLeft = sidePadding(bar.getPaddingLeft(), true);
-            nativeBaseRight = sidePadding(bar.getPaddingRight(), false);
-        }
-        int side = dp(style.sideMarginDp);
-        int usable = width - nativeBaseLeft - nativeBaseRight;
-        int maxPill = dp(MAX_PILL_WIDTH_DP);
-        if (usable - 2 * side > maxPill) side = (usable - maxPill) / 2;
-        int inner = dp(style.tabInsetDp);
-        nativeAppliedLeft = nativeBaseLeft + side + inner;
-        nativeAppliedRight = nativeBaseRight + side + inner;
-        if (bar.getPaddingLeft() != nativeAppliedLeft || bar.getPaddingRight() != nativeAppliedRight) {
-            bar.setPadding(nativeAppliedLeft, bar.getPaddingTop(), nativeAppliedRight, bar.getPaddingBottom());
-            relaidOut = true;
-        }
-        ViewGroup.LayoutParams lensLp = lens.getLayoutParams();
-        if (lensLp.height != height + lens.extraTop) {
-            appliedHeight = height;
-            lensLp.height = height + lens.extraTop;
-            lens.setLayoutParams(lensLp);
-            relaidOut = true;
-        }
-        int tabTop = Integer.MAX_VALUE, tabBottom = 0;
-        for (int i = 0; i < bar.getChildCount(); i++) {
-            View child = bar.getChildAt(i);
-            if (child.getVisibility() == View.GONE || child.getHeight() <= 0) continue;
-            tabTop = Math.min(tabTop, child.getTop());
-            tabBottom = Math.max(tabBottom, child.getBottom());
-        }
-        int pillLeft = nativeBaseLeft + side;
-        int pillRight = nativeBaseRight + side;
-        if (tabBottom > tabTop) {
-            // The glass stays within the native pill's height: it wraps the tab row, no taller.
-            glass.setPillInsets(pillLeft, tabTop, pillRight, height - tabBottom);
-        } else {
-            glass.setPillInsets(pillLeft, pillRight, bar.getPaddingBottom());
-        }
-        bar.invalidateOutline();
-    }
-
     private void enforceGeometry() {
         int width = bar.getWidth();
         if (width <= 0) return;
@@ -1171,7 +1087,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     /** Reels runs behind the bar, with a strip per reel (see ReelsBlur). */
     private boolean reelsBlurShown() {
         // Instagram's own bar stops the video above it, on black: no strip to draw.
-        return !nativeFloating && reelsBlur != null && glassReels && isReelsSelected();
+        return reelsBlur != null && glassReels && isReelsSelected();
     }
 
     /** False while Instagram hides the bar (gone, collapsed or slid off screen). */
@@ -1226,85 +1142,6 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
                 relaidOut = true;
             }
             clipWhileBarHidden(child);
-        }
-    }
-
-    private final java.util.WeakHashMap<View, int[]> paddedScrollers = new java.util.WeakHashMap<>();
-    private long scrollerPadAt;
-
-    /**
-     * Instagram sets its pages' padding again at layout, which took the rows back from under the
-     * bar a moment after they showed: put the padding back at once, in the same layout pass.
-     */
-    private final View.OnLayoutChangeListener scrollerPadKeeper = (v, l, t, r, b, ol, ot, or, ob) -> {
-        int[] state = paddedScrollers.get(v);
-        if (state == null || state.length < 3 || state[2] <= 0 || !isBarShown()) return;
-        int current = v.getPaddingBottom();
-        if (current == state[1]) return;
-        state[0] = current;
-        state[1] = current + state[2];
-        v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), state[1]);
-    };
-
-    /**
-     * A list that runs behind the bar needs that much bottom padding, or its last rows can never
-     * be scrolled out from under it (the Notifications list ended behind the bar). Measured from
-     * where the list really ends, so a page Instagram already padded gets nothing extra.
-     * Throttled: it walks the view tree.
-     */
-    private void enforceScrollerPadding() {
-        long now = android.os.SystemClock.uptimeMillis();
-        if (now - scrollerPadAt < 250) return;
-        scrollerPadAt = now;
-        // A bar that's gone leaves the paddings as they are: taking them away would jump the list.
-        // Instagram's own bar pads its pages itself; padding them again pulled the last rows back under.
-        if (!extendContent || !isBarShown() || preview) return;
-        ViewGroup parent = (ViewGroup) bar.getParent();
-        parent.getLocationInWindow(location);
-        int barTop = location[1] + bar.getTop() + Math.round(glass.getPill().top);
-        // The page may sit in another container than the bar's (a screen pushed over the tabs):
-        // search from the window's root.
-        padScrollers(bar.getRootView(), barTop, 0);
-    }
-
-    /** Pads every tall vertical list that runs under the bar. */
-    private void padScrollers(View v, int barTop, int depth) {
-        if (v == bar || v instanceof EdgeBlurView || v == lens || v.getVisibility() != View.VISIBLE
-                || depth > 40) return;
-        boolean scroller = v instanceof android.widget.ScrollView || v instanceof android.widget.AbsListView;
-        for (Class<?> c = v.getClass(); !scroller && c != null; c = c.getSuperclass()) {
-            String n = c.getName();
-            scroller = n.endsWith("RecyclerView") || n.endsWith("NestedScrollView");
-        }
-        // Instagram's build obfuscates classes, so the names above can miss: whatever scrolls
-        // vertically and is tall enough to be a page's list counts too.
-        if (!scroller && v instanceof ViewGroup && v.getHeight() > dp(200)
-                && (v.canScrollVertically(1) || v.canScrollVertically(-1))) {
-            scroller = true;
-        }
-        if (scroller && v.getHeight() > dp(200)) {
-            int[] a = new int[2];
-            v.getLocationInWindow(a);
-            int bottom = a[1] + v.getHeight();
-            android.graphics.Rect visible = new android.graphics.Rect();
-            if (bottom > barTop && v.getGlobalVisibleRect(visible) && visible.width() > v.getWidth() / 2) {
-                int[] state = paddedScrollers.get(v);
-                int current = v.getPaddingBottom();
-                int base = state != null && current == state[1] ? state[0] : current;
-                int extra = bottom - barTop;
-                int want = base + extra;
-                if (want != current) {
-                    v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), want);
-                    ((ViewGroup) v).setClipToPadding(false);
-                }
-                if (state == null) v.addOnLayoutChangeListener(scrollerPadKeeper);
-                paddedScrollers.put(v, new int[]{base, want, extra});
-                return;
-            }
-        }
-        if (v instanceof ViewGroup) {
-            ViewGroup g = (ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) padScrollers(g.getChildAt(i), barTop, depth + 1);
         }
     }
 

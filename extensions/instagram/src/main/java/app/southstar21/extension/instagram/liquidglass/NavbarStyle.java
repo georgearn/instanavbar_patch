@@ -217,7 +217,7 @@ final class NavbarStyle {
     static NavbarStyle get() {
         if (!listening) listening = Settings.addChangeListener(LISTENER);
         // Until the preferences are there, nothing can tell us about changes: rebuild each time.
-        if (current == null || current.version != changes || !listening) current = new NavbarStyle(changes, null);
+        if (current == null || current.version != changes || !listening) current = new NavbarStyle(changes, lookValues());
         return current;
     }
 
@@ -248,15 +248,6 @@ final class NavbarStyle {
         PRESETS.put("Frosted", preset(
                 "liquid_glass_opacity", 92, "liquid_glass_blur_radius", 16, "liquid_glass_refraction", 40,
                 "liquid_glass_vibrancy", 110, "liquid_glass_edge_clarity", 30));
-        PRESETS.put("Bold", preset(
-                "liquid_glass_height", 72, "liquid_glass_selection_shade", 200, "liquid_glass_selection_width", 16,
-                "liquid_glass_rim", 160, "liquid_glass_shadow", 80));
-        PRESETS.put("Minimal", preset(
-                "liquid_glass_height", 56, "liquid_glass_side_margin", 40, "liquid_glass_rim", 40,
-                "liquid_glass_shadow", 10, "liquid_glass_selection_shade", 60, "liquid_glass_glare", 0));
-        PRESETS.put("Neon", preset(
-                "liquid_glass_tint", 2, "liquid_glass_vibrancy", 180, "liquid_glass_rim", 180,
-                "liquid_glass_opacity", 75, "liquid_glass_refraction", 90, "liquid_glass_southstar21_style", 1));
     }
 
     private static java.util.Map<String, Integer> preset(Object... keysAndValues) {
@@ -322,10 +313,21 @@ final class NavbarStyle {
      * page's and the garage's settings, less Blur videos (how videos play, and it needs a restart).
      */
     static java.util.List<app.southstar21.extension.instagram.settings.Setting> lookSettings() {
-        java.util.List<app.southstar21.extension.instagram.settings.Setting> list =
-                new java.util.ArrayList<>(LiquidGlassNavBarPatch.SETTINGS.customizeSettings);
-        list.remove(LiquidGlassNavBarPatch.BLUR_VIDEOS);
-        return list;
+        return java.util.Arrays.asList(
+                LiquidGlassNavBarPatch.BLUR_RADIUS, LiquidGlassNavBarPatch.REFRACTION, OPACITY, VIBRANCY,
+                EDGE_CLARITY, RIM, GLARE, SHADOW, TINT, LiquidGlassNavBarPatch.TILT_LIGHT, HEIGHT,
+                SIDE_MARGIN, BOTTOM_GAP, ROUNDNESS, TAB_INSET, SELECTION_SHADE, SELECTION_WIDTH,
+                SELECTION_INSET, LiquidGlassNavBarPatch.GLASSY_PILL, LiquidGlassNavBarPatch.GLASS_WHILE_DRAGGING,
+                LiquidGlassNavBarPatch.EDGE_COLORS, LiquidGlassNavBarPatch.SOUTHSTAR21_STYLE, DROP_SIZE);
+    }
+
+    /** The values of the look picked in the settings: every look setting at its default, plus the preset's changes. */
+    static java.util.Map<String, Integer> lookValues() {
+        java.util.Map<String, Integer> values = defaultValues();
+        int pick = LiquidGlassNavBarPatch.GLASS_LOOK.get();
+        java.util.List<String> names = new java.util.ArrayList<>(PRESETS.keySet());
+        if (pick > 0 && pick < names.size()) values.putAll(PRESETS.get(names.get(pick)));
+        return values;
     }
 
     private static NavbarStyle defaults;
