@@ -675,14 +675,14 @@ public final class SettingsMenu {
      * bar previews hold still, and it's kept as a picture while it slides.
      */
     private void leave(View page) {
-        app.southstar21.extension.instagram.liquidglass.NavbarPreview.hold(page, true);
+        app.southstar21.extension.instagram.liquidglass.PreviewHold.hold(page, true);
         page.setLayerType(View.LAYER_TYPE_HARDWARE, null);
     }
 
     /** Undoes {@link #leave}: the page stayed after all. */
     private void stay(View page) {
         page.setLayerType(View.LAYER_TYPE_NONE, null);
-        app.southstar21.extension.instagram.liquidglass.NavbarPreview.hold(page, false);
+        app.southstar21.extension.instagram.liquidglass.PreviewHold.hold(page, false);
     }
 
     /** Whether the page under the top one is a {@link LatePage}. */

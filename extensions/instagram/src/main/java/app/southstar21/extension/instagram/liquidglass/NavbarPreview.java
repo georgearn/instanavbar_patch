@@ -78,20 +78,6 @@ final class NavbarPreview extends FrameLayout {
 
     // region Factories
 
-    /**
-     * Holds the live bar previews on {@code page} still ({@code hold}), e.g. while the page is
-     * dragged or slid away, or lets them go on again.
-     */
-    public static void hold(View page, boolean hold) {
-        if (page instanceof NavbarPreview) {
-            if (hold) ((NavbarPreview) page).hold();
-            else ((NavbarPreview) page).letGo();
-        } else if (page instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) page;
-            for (int i = 0; i < group.getChildCount(); i++) hold(group.getChildAt(i), hold);
-        }
-    }
-
     /** The looping demo of one setting, for its "?" button. */
     static View demo(Activity activity, Setting setting) {
         // No demo of their own: the explanation says it all.
