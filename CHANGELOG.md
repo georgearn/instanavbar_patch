@@ -1,3 +1,9 @@
+## [1.6.12](https://github.com/georgearn/instanavbar_patch/compare/v1.6.11...v1.6.12) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* back to the pill sized around the tabs ([8bb4a72](https://github.com/georgearn/instanavbar_patch/commit/8bb4a72a75c4de2d7d625135c04e3b0f740e3d67))
+
 ## [1.6.10](https://github.com/georgearn/instanavbar_patch/compare/v1.6.9...v1.6.10) (2026-12-15)
 
 ### 🐛 Bug Fixes
