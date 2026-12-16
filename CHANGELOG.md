@@ -1,3 +1,9 @@
+## [1.6.13](https://github.com/georgearn/instanavbar_patch/compare/v1.6.12...v1.6.13) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** back to the pill sized around the tabs ([3822c0e](https://github.com/georgearn/instanavbar_patch/commit/3822c0e75f94eb29a36fc946338338a010b5a4b1))
+
 ## [1.6.12](https://github.com/georgearn/instanavbar_patch/compare/v1.6.11...v1.6.12) (2026-12-16)
 
 ### 🐛 Bug Fixes
