@@ -1,9 +1,3 @@
-## [1.6.11](https://github.com/georgearn/instanavbar_patch/compare/v1.6.10...v1.6.11) (2026-12-16)
-
-### 🐛 Bug Fixes
-
-* **Instagram:** draw the native bar's pill over the bar's full height, like the native one ([9567524](https://github.com/georgearn/instanavbar_patch/commit/95675246bb5455af1ecc789fc72862d918bffbd1))
-
 ## [1.6.10](https://github.com/georgearn/instanavbar_patch/compare/v1.6.9...v1.6.10) (2026-12-15)
 
 ### 🐛 Bug Fixes
