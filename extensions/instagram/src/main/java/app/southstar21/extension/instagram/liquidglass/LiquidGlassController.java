@@ -578,12 +578,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         stripNativeTabHighlights();
         enforceCreateCircle();
         enforceHidden();
-        // Instagram's own floating bar already sits on the screen's bottom edge: nothing to shift.
-        if (nativeFloating) {
-            bottomInset = 0;
-        } else {
-            updateSystemBarInsets();
-        }
+        updateSystemBarInsets();
         if (nativeFloating) {
             enforceNativeGeometry();
         } else {
@@ -950,6 +945,20 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
                 bar.invalidateOutline();
             }
         }
+        // A page whose container stops above the navigation bar lifts the bar by that gap: push it
+        // down by the same amount, so it stays where it is on the other pages.
+        ViewGroup.LayoutParams barLp = bar.getLayoutParams();
+        if (barLp instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) barLp;
+            if (margins.bottomMargin != appliedBarMargin) baseBarMargin = margins.bottomMargin;
+            int wantMargin = baseBarMargin - bottomInset;
+            appliedBarMargin = wantMargin;
+            if (margins.bottomMargin != wantMargin) {
+                margins.bottomMargin = wantMargin;
+                bar.setLayoutParams(barLp);
+                relaidOut = true;
+            }
+        }
         // Only the sides are sized (Side margin, Tab inset): the bar's height and vertical
         // padding stay Instagram's, as its pages are padded for exactly that.
         if (bar.getPaddingLeft() != nativeAppliedLeft || bar.getPaddingRight() != nativeAppliedRight) {
@@ -1238,8 +1247,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         if (now - scrollerPadAt < 250) return;
         scrollerPadAt = now;
         // A bar that's gone leaves the paddings as they are: taking them away would jump the list.
-        // Measured from where each list really ends: one Instagram already padded gets nothing.
-        if (!extendContent || !isBarShown() || preview) return;
+        // Instagram's own bar pads its pages itself; padding them again pulled the last rows back under.
+        if (nativeFloating || !isBarShown() || preview) return;
         ViewGroup parent = (ViewGroup) bar.getParent();
         parent.getLocationInWindow(location);
         int barTop = location[1] + bar.getTop() + Math.round(glass.getPill().top);
