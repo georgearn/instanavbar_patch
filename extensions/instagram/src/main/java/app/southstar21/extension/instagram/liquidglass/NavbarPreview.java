@@ -78,184 +78,17 @@ final class NavbarPreview extends FrameLayout {
 
     // region Factories
 
-    /** The navigation bar page's header: the way into the glass garage, under a short note. */
-    static View garageHeader(Activity activity, Runnable refresh) {
-        int mode = activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        boolean dark = mode == Configuration.UI_MODE_NIGHT_YES;
-        Chrome ui = new Chrome(activity, dark);
-
-        LinearLayout column = new LinearLayout(activity);
-        column.setOrientation(LinearLayout.VERTICAL);
-        column.addView(garageCard(activity, ui, refresh));
-        return column;
-    }
-
     /**
-     * The way into the glass garage: the bar as it looks now on a small stage, and what the
-     * garage does. The garage grows out of it.
+     * Holds the live bar previews on {@code page} still ({@code hold}), e.g. while the page is
+     * dragged or slid away, or lets them go on again.
      */
-    private static View garageCard(Activity activity, Chrome ui, Runnable refresh) {
-        app.southstar21.extension.instagram.settings.Fluid.Palette pal =
-                app.southstar21.extension.instagram.settings.Fluid.Palette.of(activity);
-        LinearLayout card = new LinearLayout(activity);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(app.southstar21.extension.instagram.settings.Fluid.card(activity, pal, 24));
-        card.setClipToOutline(true);
-
-        // The bar as it is now, live: the feed scrolls under it and it hops between tabs.
-        Map<String, Integer> now = NavbarStyle.storedValues();
-        // It hops between tabs by itself: no buzz each time.
-        now.put(LiquidGlassNavBarPatch.HAPTICS.key, 0);
-        NavbarStyle look = NavbarStyle.withOverrides(now);
-        NavbarPreview stage = new NavbarPreview(activity, null, () -> look);
-        stage.carryIn();
-        stage.garageTheme(true);
-        stage.garageBackdrop(0);
-        stage.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        // Touches go to the card, not the stage's tabs.
-        FrameLayout stageWrap = new FrameLayout(activity) {
-            @Override
-            public boolean onInterceptTouchEvent(MotionEvent ev) {
-                return true;
-            }
-        };
-        stageWrap.addView(stage, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
-        // A still of the stage, standing in for it while the garage is open and closing.
-        android.widget.ImageView still = new android.widget.ImageView(activity);
-        still.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
-        still.setVisibility(View.GONE);
-        stageWrap.addView(still, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT));
-        // The stage sits inset in the card, its corners following the card's.
-        float stageRadius = ui.dp(19);
-        stageWrap.setOutlineProvider(new ViewOutlineProvider() {
-            @Override
-            public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), stageRadius);
-            }
-        });
-        stageWrap.setClipToOutline(true);
-        LinearLayout.LayoutParams lookLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(128));
-        lookLp.setMargins(ui.dp(6), ui.dp(6), ui.dp(6), 0);
-        card.addView(stageWrap, lookLp);
-        int[] order = {2, 4, 1, 3, 0};
-        int[] step = {0};
-        Runnable hop = new Runnable() {
-            @Override
-            public void run() {
-                if (!stage.isAttachedToWindow()) return;
-                if (stage.isShown()) stage.selectTab(order[step[0]++ % order.length]);
-                stage.postDelayed(this, 2400);
-            }
-        };
-        stage.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override
-            public void onViewAttachedToWindow(View v) {
-                stage.removeCallbacks(hop);
-                stage.postDelayed(hop, 1600);
-            }
-
-            @Override
-            public void onViewDetachedFromWindow(View v) {
-                stage.removeCallbacks(hop);
-            }
-        });
-
-        // Its name and what the bar is set to now on the left, a chevron at the end: it opens.
-        float density = activity.getResources().getDisplayMetrics().density;
-        LinearLayout foot = new LinearLayout(activity);
-        foot.setGravity(Gravity.CENTER_VERTICAL);
-        foot.setPadding(ui.dp(18), ui.dp(12), ui.dp(18), ui.dp(14));
-        LinearLayout labels = new LinearLayout(activity);
-        labels.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout titleRow = new LinearLayout(activity);
-        titleRow.setGravity(Gravity.CENTER_VERTICAL);
-        titleRow.addView(app.southstar21.extension.instagram.settings.Fluid.text(activity, "Glass garage", 17, pal.text,
-                app.southstar21.extension.instagram.settings.Fluid.BOLD));
-        TextView fresh = app.southstar21.extension.instagram.settings.Fluid.text(activity, "New", 11, pal.accent,
-                app.southstar21.extension.instagram.settings.Fluid.BOLD);
-        fresh.setBackground(app.southstar21.extension.instagram.settings.Fluid.pill((pal.accent & 0x00FFFFFF) | 0x1F000000));
-        fresh.setPadding(ui.dp(8), ui.dp(3), ui.dp(8), ui.dp(3));
-        LinearLayout.LayoutParams freshLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        freshLp.leftMargin = ui.dp(8);
-        titleRow.addView(fresh, freshLp);
-        labels.addView(titleRow);
-        String preset = NavbarStyle.presetMatching(NavbarStyle.storedValues());
-        String summary = (preset != null ? preset + ": blur " : "Blur ") + LiquidGlassNavBarPatch.BLUR_RADIUS.get()
-                + ", refraction " + LiquidGlassNavBarPatch.REFRACTION.get()
-                + ", edge colors " + LiquidGlassNavBarPatch.EDGE_COLORS.get();
-        TextView sub = app.southstar21.extension.instagram.settings.Fluid.text(activity, summary, 13, pal.sub,
-                Typeface.DEFAULT);
-        sub.setLineSpacing(0, 1.15f);
-        sub.setPadding(0, ui.dp(3), 0, 0);
-        labels.addView(sub);
-        foot.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        android.widget.ImageView chevron = new android.widget.ImageView(activity);
-        chevron.setImageDrawable(app.southstar21.extension.instagram.settings.PatchIcons.line("chev",
-                pal.dark ? 0xFF5A5A64 : pal.off, density, 16, 2.4f));
-        LinearLayout.LayoutParams chevronLp = new LinearLayout.LayoutParams(ui.dp(16), ui.dp(16));
-        chevronLp.leftMargin = ui.dp(10);
-        foot.addView(chevron, chevronLp);
-        card.addView(foot);
-
-        card.setContentDescription("Glass garage. Tune the glass bar on a live preview. " + summary);
-        android.view.animation.PathInterpolator settle = new android.view.animation.PathInterpolator(0.25f, 1f, 0.35f, 1f);
-        card.setOnTouchListener((v, e) -> {
-            int a = e.getActionMasked();
-            if (a == MotionEvent.ACTION_DOWN) {
-                v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(120).setInterpolator(settle).start();
-            } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
-                v.animate().scaleX(1f).scaleY(1f).setDuration(280).setInterpolator(settle).start();
-            }
-            return false;
-        });
-        card.setOnClickListener(v -> {
-            // While the garage covers it, a still takes the stage's place, so two stages don't run
-            // at once, and the live one only starts again once the garage is gone: starting it
-            // while the garage shrinks back into the card made that stutter.
-            freezeStage(stage, still);
-            stage.carryOut();
-            // As the garage starts to close, the page builds a new card under it, its stage where
-            // the garage's is, so the garage shrinks onto the same picture.
-            GlassGarage.openWithClosing(activity, v, () -> {
-                if (refresh != null) {
-                    refresh.run();
-                } else {
-                    still.setVisibility(View.GONE);
-                    stage.setVisibility(View.VISIBLE);
-                }
-            }, null);
-        });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = ui.dp(16);
-        card.setLayoutParams(lp);
-        return card;
-    }
-
-    /** Copies the stage into {@code still}, shows the still and hides the stage behind it. */
-    private static void freezeStage(NavbarPreview stage, android.widget.ImageView still) {
-        if (android.os.Build.VERSION.SDK_INT < 34 || stage.getWidth() == 0 || stage.getHeight() == 0) return;
-        try {
-            int[] at = new int[2];
-            stage.getLocationInWindow(at);
-            android.view.PixelCopy.Request request = android.view.PixelCopy.Request.Builder.ofWindow(stage)
-                    .setSourceRect(new android.graphics.Rect(at[0], at[1], at[0] + stage.getWidth(), at[1] + stage.getHeight()))
-                    .build();
-            android.view.PixelCopy.request(request, stage.getContext().getMainExecutor(), result -> {
-                if (result.getStatus() != android.view.PixelCopy.SUCCESS || !stage.isAttachedToWindow()) return;
-                still.setImageBitmap(result.getBitmap());
-                still.setClipToOutline(true);
-                still.setOutlineProvider(stage.getOutlineProvider());
-                still.setVisibility(View.VISIBLE);
-                // Hidden once the garage has grown over the card.
-                stage.postDelayed(() -> {
-                    if (still.getVisibility() == View.VISIBLE) stage.setVisibility(View.INVISIBLE);
-                }, 600);
-            });
-        } catch (Throwable ignored) {
+    public static void hold(View page, boolean hold) {
+        if (page instanceof NavbarPreview) {
+            if (hold) ((NavbarPreview) page).hold();
+            else ((NavbarPreview) page).letGo();
+        } else if (page instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) page;
+            for (int i = 0; i < group.getChildCount(); i++) hold(group.getChildAt(i), hold);
         }
     }
 
@@ -324,13 +157,6 @@ final class NavbarPreview extends FrameLayout {
         if (isAttachedToWindow()) postTicker();
     }
 
-    /** The glass garage's stage: the bar drawn from {@code source}, the garage's draft. */
-    static NavbarPreview garage(Activity activity, NavbarStyle.Source source) {
-        NavbarPreview preview = new NavbarPreview(activity, null, source);
-        preview.carryIn();
-        return preview;
-    }
-
     /**
      * A second stage that shows {@code source} on the same moment as {@code leader}: its feed
      * stands where the leader's is, and the theme, backdrop, tab, glide and feed speed set on the
@@ -357,11 +183,6 @@ final class NavbarPreview extends FrameLayout {
 
     /** The stage this one keeps in step with ({@link #twinOf}), and the one keeping in step with this. */
     private NavbarPreview leader, twin;
-
-    /** A stage on its own, e.g. a build in a list: like the garage's, without its handed-over tab. */
-    static NavbarPreview standalone(Activity activity, NavbarStyle.Source source) {
-        return new NavbarPreview(activity, null, source);
-    }
 
     /**
      * The tab and the feed's place handed from one stage to the next: from the garage card to

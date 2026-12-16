@@ -256,58 +256,6 @@ final class NavbarStyle {
         return map;
     }
 
-    /** The look's stored values, by setting key (booleans as 0 or 1). */
-    static java.util.Map<String, Integer> storedValues() {
-        java.util.Map<String, Integer> current = new java.util.HashMap<>();
-        for (app.southstar21.extension.instagram.settings.Setting setting : lookSettings()) {
-            if (setting instanceof IntSetting) current.put(setting.key, ((IntSetting) setting).get());
-            else if (setting instanceof ChoiceSetting) current.put(setting.key, ((ChoiceSetting) setting).get());
-            else if (setting instanceof app.southstar21.extension.instagram.settings.BooleanSetting) {
-                current.put(setting.key, ((app.southstar21.extension.instagram.settings.BooleanSetting) setting).get() ? 1 : 0);
-            }
-        }
-        // The Custom tint's color, which presets leave alone.
-        current.put(TINT.customKey(), TINT.getCustomColor());
-        return current;
-    }
-
-    /** Stores {@code values} (by setting key, as {@link #storedValues} gives them); others are left alone. */
-    static void store(java.util.Map<String, Integer> values) {
-        for (app.southstar21.extension.instagram.settings.Setting setting : lookSettings()) {
-            Integer value = values.get(setting.key);
-            if (value == null) continue;
-            if (setting instanceof IntSetting) {
-                if (((IntSetting) setting).get() != value) ((IntSetting) setting).set(value);
-            } else if (setting instanceof ChoiceSetting) {
-                if (((ChoiceSetting) setting).get() != value) ((ChoiceSetting) setting).set(value);
-            } else if (setting instanceof app.southstar21.extension.instagram.settings.BooleanSetting) {
-                app.southstar21.extension.instagram.settings.BooleanSetting b =
-                        (app.southstar21.extension.instagram.settings.BooleanSetting) setting;
-                if (b.get() != (value != 0)) b.set(value != 0);
-            }
-        }
-        Integer custom = values.get(TINT.customKey());
-        if (custom != null && (custom | 0xFF000000) != TINT.getCustomColor()) TINT.setCustomColor(custom);
-    }
-
-    /** The preset {@code current} (a full set of look values) is exactly, or null. */
-    static String presetMatching(java.util.Map<String, Integer> current) {
-        for (String name : PRESETS.keySet()) {
-            java.util.Map<String, Integer> expected = defaultValues();
-            expected.putAll(PRESETS.get(name));
-            // Only the settings: the Custom tint's color is no part of a preset.
-            boolean same = true;
-            for (java.util.Map.Entry<String, Integer> e : expected.entrySet()) {
-                if (!e.getValue().equals(current.get(e.getKey()))) {
-                    same = false;
-                    break;
-                }
-            }
-            if (same) return name;
-        }
-        return null;
-    }
-
     /**
      * The settings that make up the bar's look, which presets set and compare: the customize
      * page's and the garage's settings, less Blur videos (how videos play, and it needs a restart).

@@ -492,11 +492,6 @@ final class GlassStudio {
         list.addView(partCard, cardLp(0));
         fillCards();
 
-        TextView note = Fluid.text(activity, "The bar has its own editor, the Glass garage on the Navigation bar page.",
-                13, p.sub, Typeface.DEFAULT);
-        note.setLineSpacing(0, 1.2f);
-        note.setPadding(dp(32), dp(14), dp(32), dp(8));
-        list.addView(note);
     }
 
     private LinearLayout card() {
