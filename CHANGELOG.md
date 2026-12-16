@@ -1,3 +1,9 @@
+## [1.6.15](https://github.com/georgearn/instanavbar_patch/compare/v1.6.14...v1.6.15) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** apply Side margin and Tab inset on the native bar again, without moving the bar ([a2f7e40](https://github.com/georgearn/instanavbar_patch/commit/a2f7e4054400871b7375ae3e488299cc331f20c6))
+
 ## [1.6.14](https://github.com/georgearn/instanavbar_patch/compare/v1.6.13...v1.6.14) (2026-12-16)
 
 ### 🐛 Bug Fixes
