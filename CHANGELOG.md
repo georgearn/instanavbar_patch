@@ -1,3 +1,9 @@
+## [1.6.14](https://github.com/georgearn/instanavbar_patch/compare/v1.6.13...v1.6.14) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** back to the native bar left untouched, as in v1.6.9 ([32f9daf](https://github.com/georgearn/instanavbar_patch/commit/32f9dafa1786f8409c46f26e2110a3f11ba56fcd))
+
 ## [1.6.13](https://github.com/georgearn/instanavbar_patch/compare/v1.6.12...v1.6.13) (2026-12-16)
 
 ### 🐛 Bug Fixes
