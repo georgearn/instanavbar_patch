@@ -1,3 +1,9 @@
+## [1.6.21](https://github.com/georgearn/instanavbar_patch/compare/v1.6.20...v1.6.21) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** pad page lists again, restoring the padding at once when Instagram resets it ([38844e4](https://github.com/georgearn/instanavbar_patch/commit/38844e4593f7318753537b35f1f2d186b2599499))
+
 ## [1.6.20](https://github.com/georgearn/instanavbar_patch/compare/v1.6.19...v1.6.20) (2026-12-16)
 
 ### 🐛 Bug Fixes
