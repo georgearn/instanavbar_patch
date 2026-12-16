@@ -1,3 +1,9 @@
+## [1.6.19](https://github.com/georgearn/instanavbar_patch/compare/v1.6.18...v1.6.19) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** end page lists above the bar with a bottom margin, which Instagram doesn't reset ([9d26fd0](https://github.com/georgearn/instanavbar_patch/commit/9d26fd0d0b03131910f7ea4ae8db427ed03fdfff))
+
 ## [1.6.18](https://github.com/georgearn/instanavbar_patch/compare/v1.6.17...v1.6.18) (2026-12-16)
 
 ### 🐛 Bug Fixes
