@@ -1,3 +1,9 @@
+## [1.6.18](https://github.com/georgearn/instanavbar_patch/compare/v1.6.17...v1.6.18) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** v1.6.10's native bar, with the pill's width set by Side margin alone ([474db43](https://github.com/georgearn/instanavbar_patch/commit/474db4315bc76f9737dda70675f20e9052ad6564))
+
 ## [1.6.17](https://github.com/georgearn/instanavbar_patch/compare/v1.6.16...v1.6.17) (2026-12-16)
 
 ### 🐛 Bug Fixes
