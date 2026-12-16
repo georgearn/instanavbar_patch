@@ -993,9 +993,12 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         int pillLeft = nativeBaseLeft + side;
         int pillRight = nativeBaseRight + side;
         if (tabBottom > tabTop) {
-            // The native pill is taller than its tab row: fill the bar's own height (less its
-            // bottom padding), which is Instagram's and so keeps pages' padding right.
-            glass.setPillInsets(pillLeft, 0, pillRight, bar.getPaddingBottom());
+            // The pill is drawn as tall as Height says, centered on the tabs, within the bar.
+            int center = (tabTop + tabBottom) / 2;
+            int room = 2 * Math.min(center, height - center);
+            int pillHeight = Math.max(tabBottom - tabTop, Math.min(dp(style.heightDp), room));
+            int top = center - pillHeight / 2;
+            glass.setPillInsets(pillLeft, top, pillRight, height - (top + pillHeight));
         } else {
             glass.setPillInsets(pillLeft, pillRight, bar.getPaddingBottom());
         }
