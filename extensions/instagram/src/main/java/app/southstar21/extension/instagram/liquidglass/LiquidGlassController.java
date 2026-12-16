@@ -83,6 +83,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private int appliedGrow = -1;
     /** The side padding of Instagram's that the padding was last applied with (see sidePadding). */
     private int keptPadLeft = -1, keptPadRight = -1;
+    private int nativeBaseLeft, nativeBaseRight, nativeAppliedLeft = -1, nativeAppliedRight = -1;
     /** The NavbarStyle version the shadow was last applied for. */
     private int appliedStyleVersion = -1;
     /** The sizes and margins the padding was last applied for. */
@@ -577,8 +578,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         stripNativeTabHighlights();
         enforceCreateCircle();
         enforceHidden();
-        // Instagram's own floating bar already sits on the screen's bottom edge and its pages are
-        // padded for it: keep the chosen size and style, but leave placement and margins alone.
+        // Instagram's own floating bar already sits on the screen's bottom edge: nothing to shift.
         if (nativeFloating) {
             bottomInset = 0;
         } else {
@@ -950,6 +950,23 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
                 bar.invalidateOutline();
             }
         }
+        // Only the sides are sized (Side margin, Tab inset): the bar's height and vertical
+        // padding stay Instagram's, as its pages are padded for exactly that.
+        if (bar.getPaddingLeft() != nativeAppliedLeft || bar.getPaddingRight() != nativeAppliedRight) {
+            nativeBaseLeft = bar.getPaddingLeft();
+            nativeBaseRight = bar.getPaddingRight();
+        }
+        int side = dp(style.sideMarginDp);
+        int usable = width - nativeBaseLeft - nativeBaseRight;
+        int maxPill = dp(MAX_PILL_WIDTH_DP);
+        if (usable - 2 * side > maxPill) side = (usable - maxPill) / 2;
+        int inner = dp(style.tabInsetDp);
+        nativeAppliedLeft = nativeBaseLeft + side + inner;
+        nativeAppliedRight = nativeBaseRight + side + inner;
+        if (bar.getPaddingLeft() != nativeAppliedLeft || bar.getPaddingRight() != nativeAppliedRight) {
+            bar.setPadding(nativeAppliedLeft, bar.getPaddingTop(), nativeAppliedRight, bar.getPaddingBottom());
+            relaidOut = true;
+        }
         ViewGroup.LayoutParams lensLp = lens.getLayoutParams();
         if (lensLp.height != height + lens.extraTop) {
             appliedHeight = height;
@@ -964,10 +981,17 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             tabTop = Math.min(tabTop, child.getTop());
             tabBottom = Math.max(tabBottom, child.getBottom());
         }
+        int pillLeft = nativeBaseLeft + side;
+        int pillRight = nativeBaseRight + side;
         if (tabBottom > tabTop) {
-            glass.setPillInsets(bar.getPaddingLeft(), tabTop, bar.getPaddingRight(), height - tabBottom);
+            // The pill is drawn as tall as Height says, centered on the tabs, within the bar.
+            int center = (tabTop + tabBottom) / 2;
+            int room = 2 * Math.min(center, height - center);
+            int pillHeight = Math.max(tabBottom - tabTop, Math.min(dp(style.heightDp), room));
+            int top = center - pillHeight / 2;
+            glass.setPillInsets(pillLeft, top, pillRight, height - (top + pillHeight));
         } else {
-            glass.setPillInsets(bar.getPaddingLeft(), bar.getPaddingRight(), bar.getPaddingBottom());
+            glass.setPillInsets(pillLeft, pillRight, bar.getPaddingBottom());
         }
         bar.invalidateOutline();
     }
