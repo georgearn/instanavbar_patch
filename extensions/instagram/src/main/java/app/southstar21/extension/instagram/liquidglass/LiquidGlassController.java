@@ -1236,8 +1236,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         if (now - scrollerPadAt < 250) return;
         scrollerPadAt = now;
         // A bar that's gone leaves the paddings as they are: taking them away would jump the list.
-        // Instagram's own bar pads its pages itself; padding them again pulled the last rows back under.
-        if (nativeFloating || !isBarShown() || preview) return;
+        // Measured from where each list really ends: one Instagram already padded gets nothing.
+        if (!extendContent || !isBarShown() || preview) return;
         ViewGroup parent = (ViewGroup) bar.getParent();
         parent.getLocationInWindow(location);
         int barTop = location[1] + bar.getTop() + Math.round(glass.getPill().top);
