@@ -953,8 +953,10 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         // Only the sides are sized (Side margin, Tab inset): the bar's height and vertical
         // padding stay Instagram's, as its pages are padded for exactly that.
         if (bar.getPaddingLeft() != nativeAppliedLeft || bar.getPaddingRight() != nativeAppliedRight) {
-            nativeBaseLeft = bar.getPaddingLeft();
-            nativeBaseRight = bar.getPaddingRight();
+            // Instagram's own side padding (24dp a side on some builds) is dropped but for what
+            // clears the system bars: the pill's width is the Side margin's alone.
+            nativeBaseLeft = sidePadding(bar.getPaddingLeft(), true);
+            nativeBaseRight = sidePadding(bar.getPaddingRight(), false);
         }
         int side = dp(style.sideMarginDp);
         int usable = width - nativeBaseLeft - nativeBaseRight;
