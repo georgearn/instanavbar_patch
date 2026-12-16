@@ -1,3 +1,9 @@
+## [1.6.22](https://github.com/georgearn/instanavbar_patch/compare/v1.6.21...v1.6.22) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** back to the patch's own bar layout, glass look reduced to iOS, Clear and Frosted ([f948ffa](https://github.com/georgearn/instanavbar_patch/commit/f948ffaea2da4ec7e07939bf6f26a6688b7fd44a))
+
 ## [1.6.21](https://github.com/georgearn/instanavbar_patch/compare/v1.6.20...v1.6.21) (2026-12-16)
 
 ### 🐛 Bug Fixes
