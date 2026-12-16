@@ -1248,7 +1248,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         scrollerPadAt = now;
         // A bar that's gone leaves the paddings as they are: taking them away would jump the list.
         // Instagram's own bar pads its pages itself; padding them again pulled the last rows back under.
-        if (nativeFloating || !isBarShown() || preview) return;
+        if (!extendContent || !isBarShown() || preview) return;
         ViewGroup parent = (ViewGroup) bar.getParent();
         parent.getLocationInWindow(location);
         int barTop = location[1] + bar.getTop() + Math.round(glass.getPill().top);
@@ -1277,6 +1277,26 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             v.getLocationInWindow(a);
             int bottom = a[1] + v.getHeight();
             android.graphics.Rect visible = new android.graphics.Rect();
+            if (bottom > barTop && v.getGlobalVisibleRect(visible) && visible.width() > v.getWidth() / 2
+                    && v.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                // A bottom margin, not padding: Instagram sets its pages' padding again and again,
+                // which took the rows back from under the bar a moment after they showed. The
+                // list ends above the bar; what was applied is counted back to find where it
+                // would end without it.
+                ViewGroup.MarginLayoutParams m = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+                int[] state = paddedScrollers.get(v);
+                int current = m.bottomMargin;
+                boolean ours = state != null && current == state[1];
+                int base = ours ? state[0] : current;
+                int applied = ours ? state[1] - state[0] : 0;
+                int want = base + Math.max(0, bottom + applied - barTop);
+                if (want != current) {
+                    m.bottomMargin = want;
+                    v.setLayoutParams(m);
+                }
+                paddedScrollers.put(v, new int[]{base, want});
+                return;
+            }
             if (bottom > barTop && v.getGlobalVisibleRect(visible) && visible.width() > v.getWidth() / 2) {
                 int[] state = paddedScrollers.get(v);
                 int current = v.getPaddingBottom();
