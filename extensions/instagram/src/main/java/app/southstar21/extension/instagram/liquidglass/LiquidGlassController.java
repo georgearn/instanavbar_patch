@@ -995,12 +995,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         int pillLeft = nativeBaseLeft + side;
         int pillRight = nativeBaseRight + side;
         if (tabBottom > tabTop) {
-            // The pill is drawn as tall as Height says, centered on the tabs, within the bar.
-            int center = (tabTop + tabBottom) / 2;
-            int room = 2 * Math.min(center, height - center);
-            int pillHeight = Math.max(tabBottom - tabTop, Math.min(dp(style.heightDp), room));
-            int top = center - pillHeight / 2;
-            glass.setPillInsets(pillLeft, top, pillRight, height - (top + pillHeight));
+            // The glass stays within the native pill's height: it wraps the tab row, no taller.
+            glass.setPillInsets(pillLeft, tabTop, pillRight, height - tabBottom);
         } else {
             glass.setPillInsets(pillLeft, pillRight, bar.getPaddingBottom());
         }
