@@ -1,3 +1,9 @@
+## [1.6.10](https://github.com/georgearn/instanavbar_patch/compare/v1.6.9...v1.6.10) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **Instagram:** size the native bar's sides and pill height, and keep it in place when a page's container ends above the gesture bar ([ce07d84](https://github.com/georgearn/instanavbar_patch/commit/ce07d84a796b52a1f5cc935591947442adff5e33))
+
 ## [1.6.9](https://github.com/georgearn/instanavbar_patch/compare/v1.6.8...v1.6.9) (2026-12-15)
 
 ### 🐛 Bug Fixes
